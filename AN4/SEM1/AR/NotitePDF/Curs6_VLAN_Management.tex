@@ -1,0 +1,216 @@
+\documentclass[11pt,a4paper]{article}
+\input{preambul}
+\newcommand{\cursnr}{Curs 6 -- VLAN și Management}
+\input{icoane}
+\usetikzlibrary{decorations.pathreplacing}
+\tikzset{
+ pics/switch/.style args={#1}{code={\draw[fill=#1,draw=black!70,rounded corners=1.5pt] (-0.55,0.3) rectangle (0.55,0.7); \foreach \x in {-0.4,-0.2,0,0.2,0.4}{\draw[fill=white,draw=black!60] (\x-0.05,0.36) rectangle (\x+0.05,0.5); \fill[green!55!black] (\x,0.6) circle (0.02);}}},
+}
+
+\begin{document}
+\titlu{VLAN și Management}{Administrarea rețelelor \textbullet{} Curs 6 \textbullet{} Secțiunea V (slide 65--71)}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{1. Segregarea rețelelor (slide 66)}
+\begin{itemize}
+  \item \textbf{Segregarea} $=$ izolarea \textbf{complet logică} a unei rețele, indiferent dacă nodurile sunt sau nu conectate în același switch.
+  \item Permite și interconectarea nodurilor aflate \textbf{la distanță}, în rețele diferite legate între ele, astfel încât să pară conectate în \textbf{aceeași rețea}.
+  \item \textbf{Segregarea $\neq$ segmentare.} Segmentarea împarte o rețea în segmente prin \textbf{subnetting}.
+  \item \textbf{Scenariu din slide:} 4 calculatoare (PC1--PC4) într-un singur switch. Vrem 2 rețele izolate: PC1 și PC2 comunică între ele, dar nu cu PC3 și PC4 (și invers), iar cele 4 rămân în \textbf{același switch}. Izolarea e \textbf{logică, nu galvanică}.
+  \item \textbf{Soluția:} protocolul \textbf{VLAN} și \textbf{VLAN Trunking}.
+\end{itemize}
+
+\begin{schema}{Schema 1: scenariul din slide. Același switch, două rețele logice izolate (numerele 10 și 20 sunt alese de mine)}
+\node[cc,text width=2.2cm] (p1) at (0,3.4) {\ic{laptop={cb}}\\PC1};
+\node[cc,text width=2.2cm] (p2) at (0,0.6) {\ic{laptop={cb}}\\PC2};
+\node[ca,text width=2.2cm] (p3) at (0,-2.2) {\ic{laptop={co}}\\PC3};
+\node[ca,text width=2.2cm] (p4) at (0,-5.0) {\ic{laptop={co}}\\PC4};
+\node[cs,text width=3.2cm] (sw) at (7,-0.8) {\ic{switch={cb}}\\\textbf{Un singur switch}\\(suportă 802.1Q)};
+\draw[thick,blue!60!black] (p1) -- (sw); \draw[thick,blue!60!black] (p2) -- (sw);
+\draw[thick,orange!80!black] (p3) -- (sw); \draw[thick,orange!80!black] (p4) -- (sw);
+\node[cs,fill=cb!70,text width=3.2cm] at (13.4,1.2) {\textbf{VLAN 10}\\PC1 $\leftrightarrow$ PC2};
+\node[ca,text width=3.2cm] at (13.4,-3.2) {\textbf{VLAN 20}\\PC3 $\leftrightarrow$ PC4};
+\draw[xar] (12.0,0.0) -- node[lab,text=red!70!black]{fără comunicare} (12.0,-2.0);
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{2. VLAN și headerul 802.1Q (slide 66--67)}
+\begin{itemize}
+  \item \textbf{VLAN} $=$ Virtual Local Area Network, standardul \textbf{IEEE 802.1q} (\textbf{dot1q}).
+  \item Adaugă un câmp de \textbf{4 bytes} la pachetul Ethernet, ca să se poată \textbf{filtra} pachetele. Cu el se definesc rețele logice diferite.
+  \item Acționează la \textbf{nivelul 2}.
+\end{itemize}
+
+\subsection*{Headerul 802.1Q}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+\textbf{Câmp} & \textbf{Mărime} & \textbf{Rol}\\
+\midrule
+\textbf{TPID} & 16 biți & Tag Protocol Identifier. Valoare constantă, fixă, care identifică headerul: \textbf{0x8100}\\
+\textbf{TCI} & --- & Tag Control Information. Conține informațiile adiționale: PCP, DEI, VID\\
+\textbf{PCP} & 3 biți & Priority Code Point. Nivelul de prioritate, conform IEEE 802.1p\\
+\textbf{DEI} & 1 bit & Drop Eligible Indicator. Spune dacă, la congestie, frame-ul poate fi ignorat\\
+\textbf{VID} & 12 biți & VLAN Identifier. ID-ul VLAN-ului (rețelei logice) din care face parte frame-ul\\
+\bottomrule
+\end{tabularx}
+
+\begin{schema}{Schema 2: frame Ethernet fără tag și cu tag 802.1Q (4 bytes în plus, între Source MAC și EtherType/Size)}
+\tikzset{fr/.style={draw=black!55,minimum height=8mm,font=\footnotesize,align=center,inner sep=3pt}}
+\node[font=\small\bfseries,anchor=west] at (-0.2,1.0) {Fără tag (UNTAGGED)};
+\node[fr,fill=cy!70,minimum width=3.2cm,anchor=west] (a1) at (0,0) {Destination MAC};
+\node[fr,fill=cg!70,minimum width=3.2cm,right=0pt of a1] (a2) {Source MAC};
+\node[fr,fill=cp!60,minimum width=2.4cm,right=0pt of a2] (a3) {EtherType / Size};
+\node[fr,fill=cgr,minimum width=3.6cm,right=0pt of a3] (a4) {Payload};
+\node[fr,fill=cb!60,minimum width=2.0cm,right=0pt of a4] (a5) {CRC / FCS};
+\node[font=\small\bfseries,anchor=west] at (-0.2,-1.7) {Cu tag (TAGGED)};
+\node[fr,fill=cy!70,minimum width=3.2cm,anchor=west] (b1) at (0,-2.7) {Destination MAC};
+\node[fr,fill=cg!70,minimum width=3.2cm,right=0pt of b1] (b2) {Source MAC};
+\node[fr,fill=cyan!45,minimum width=2.4cm,right=0pt of b2,very thick] (b3) {\textbf{802.1Q}\\\scriptsize 4 bytes};
+\node[fr,fill=cp!60,minimum width=2.4cm,right=0pt of b3] (b4) {EtherType / Size};
+\node[fr,fill=cgr,minimum width=3.6cm,right=0pt of b4] (b5) {Payload};
+\node[fr,fill=cb!60,minimum width=2.0cm,right=0pt of b5] (b6) {CRC / FCS};
+\node[fr,fill=cyan!30,minimum width=5.2cm,anchor=north west] (t1) at (3.2,-5.6) {\textbf{TPID}\\\scriptsize 16 biți, $=$ 0x8100};
+\node[fr,fill=cyan!30,minimum width=2.0cm,right=0pt of t1] (t2) {\textbf{PCP}\\\scriptsize 3 biți};
+\node[fr,fill=cyan!30,minimum width=1.6cm,right=0pt of t2] (t3) {\textbf{DEI}\\\scriptsize 1 bit};
+\node[fr,fill=cyan!30,minimum width=3.6cm,right=0pt of t3] (t4) {\textbf{VID}\\\scriptsize 12 biți, ID-ul VLAN};
+\draw[decorate,decoration={brace,amplitude=4pt}] (t2.north west) -- (t4.north east) node[midway,above=4pt,font=\scriptsize\bfseries]{TCI};
+\draw[dashed,black!50] (b3.south west) -- (t1.north west); \draw[dashed,black!50] (b3.south east) -- (t4.north east);
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{3. Cum lucrează switch-ul cu VLAN-uri (slide 68)}
+\begin{itemize}
+  \item Switch-ul lasă pe un port \textbf{doar pachetele cu un anumit VLAN TAG}, în funcție de configurație. Doar un port care are acel tag în lista lui poate primi și transmite pachete marcate cu el.
+  \item Rezultat: segregare logică \textbf{mai elegantă, scalabilă, fără echipamente adiționale}.
+  \item Switch-ul trebuie să suporte \textbf{IEEE 802.1q}. Nu toate îl suportă.
+  \item Pachete \textbf{TAGGED} $=$ conțin tag-ul de VLAN. Pachete \textbf{UNTAGGED} $=$ nu îl conțin.
+  \item \textbf{Clienții} (calculatoare, telefoane, tablete) procesează în mod implicit \textbf{doar pachete UNTAGGED}. Segregarea se face \textbf{la nivelul switch-ului}, nu al clienților (există excepții, dar cu software adițional).
+  \item Din punctul de vedere al 802.1Q, un port e fie \textbf{ACCESS}, fie \textbf{TRUNK}.
+\end{itemize}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}p{2.6cm} Y Y@{}}
+\toprule
+ & \textbf{Port ACCESS} & \textbf{Port TRUNK}\\
+\midrule
+\textbf{Câte VLAN-uri} & aparține unui \textbf{singur} VLAN & agregă și transportă \textbf{mai multe} VLAN-uri pe aceeași conexiune fizică\\
+\textbf{Pachete care intră} & \textbf{UNTAGGED}. Switch-ul le atașează tag-ul VLAN-ului portului & \textbf{obligatoriu TAGGED}\\
+\textbf{Pachete care ies} & li se \textbf{scoate} tag-ul înainte de trimitere & \textbf{obligatoriu TAGGED}\\
+\textbf{Filtrare} & doar pachetele cu tag identic cu al portului ajung pe port & transportă VLAN-urile din lista portului\\
+\textbf{Scop} & conectarea clienților & transportarea VLAN-urilor (rețelelor logice) \textbf{între switch-uri}\\
+\textbf{PVID} & --- & pot avea (depinde de switch) un \textbf{PVID} (Port VLAN ID): pachete \textbf{UNTAGGED} pentru un singur VLAN\\
+\bottomrule
+\end{tabularx}
+
+\medskip
+Trunk-ul apare ca \textbf{TRUNK}, \textbf{802q} sau \textbf{dot1q}.
+
+\begin{schema}{Schema 3: drumul unui pachet PC1 $\rightarrow$ PC2 (VLAN 10) prin două switch-uri. PC3 și PC4 (VLAN 20) nu îl văd}
+\node[cc,text width=2.2cm] (p1) at (0,3.2) {\ic{laptop={cb}}\\PC1\\\scriptsize VLAN 10};
+\node[ca,text width=2.2cm] (p3) at (0,-3.2) {\ic{laptop={co}}\\PC3\\\scriptsize VLAN 20};
+\node[cs,text width=2.6cm] (s1) at (4.6,0) {\ic{switch={cb}}\\Switch 1};
+\node[cs,text width=2.6cm] (s2) at (11.6,0) {\ic{switch={cb}}\\Switch 2};
+\node[cc,text width=2.2cm] (p2) at (16.2,3.2) {\ic{laptop={cb}}\\PC2\\\scriptsize VLAN 10};
+\node[ca,text width=2.2cm] (p4) at (16.2,-3.2) {\ic{laptop={co}}\\PC4\\\scriptsize VLAN 20};
+\draw[thick,blue!60!black] (p1) -- node[lab]{access 10} (s1);
+\draw[thick,orange!80!black] (p3) -- node[lab]{access 20} (s1);
+\draw[thick,blue!60!black] (s2) -- node[lab]{access 10} (p2);
+\draw[thick,orange!80!black] (s2) -- node[lab]{access 20} (p4);
+\draw[line width=2.2pt,black!70] (s1) -- node[lab,fill=cy]{\textbf{TRUNK}: tagged (10 și 20)} (s2);
+\node[cn,text width=3cm] at (2.2,5.4) {\cn1 PC1 trimite \textbf{UNTAGGED}};
+\node[cn,text width=3.2cm] at (6.4,2.6) {\cn2 Switch 1 \textbf{adaugă tag 10}};
+\node[cn,text width=3.4cm] at (8.1,-2.6) {\cn3 pe trunk, \textbf{TAGGED} (tag 10)};
+\node[cn,text width=3.2cm] at (13.6,2.6) {\cn4 Switch 2 \textbf{scoate tag-ul}};
+\node[cn,text width=3.2cm] at (16.2,5.6) {\cn5 PC2 primește \textbf{UNTAGGED}};
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{4. Management (slide 69--71)}
+\begin{itemize}
+  \item \textbf{Interfața de management} $=$ una sau mai multe interfețe ale unui echipament de rețea prin care îl \textbf{configurezi, gestionezi și monitorizezi}.
+\end{itemize}
+
+\subsection*{Switch, router}
+\begin{itemize}
+  \item Pot avea o interfață de management \textbf{serială}, pentru configurarea inițială în linie de comandă.
+  \item Pot avea o interfață de management \textbf{logică la nivel IP}, prin linie de comandă sau \textbf{web} (după capabilitățile producătorului). Are un IP \textbf{din fabrică} sau configurat inițial prin interfața serială.
+  \item Unele au interfață dedicată Ethernet-IP numită \textbf{OOB (Out-of-Band)}. E \textbf{strict pentru configurare}, nu participă la activitatea de bază a switch-ului/router-ului.
+  \item \textbf{Switch L2}: o singură interfață logică de management. \textbf{Switch L3}: mai multe.
+\end{itemize}
+
+\begin{schema}{Schema 4: cele 3 feluri de acces la un switch sau router}
+\node[cs,text width=3.6cm] (sw) at (8,0) {\ic{switch={cb}}\\\textbf{Switch / Router}};
+\node[cc,text width=3.6cm] (a) at (0,3.6) {\ic{laptop={cb}}\\Administrator\\\scriptsize cablu serial};
+\node[cc,text width=3.6cm] (b) at (0,-3.6) {\ic{laptop={cb}}\\Administrator\\\scriptsize prin rețea (IP)};
+\node[cc,text width=3.6cm] (c) at (16,3.6) {\ic{laptop={cb}}\\Administrator\\\scriptsize cablu dedicat};
+\draw[ar] (a) -- node[lab]{\textbf{interfață serială}\\configurare inițială, CLI} (sw);
+\draw[ar] (b) -- node[lab]{\textbf{interfață logică IP}\\CLI sau web. IP din fabrică\\sau setat prin serial} (sw);
+\draw[ar] (c) -- node[lab]{\textbf{OOB}\\Ethernet-IP dedicat,\\doar pentru configurare} (sw);
+\node[note,text width=4.6cm] at (16,-3.0) {L2: \textbf{o singură} interfață logică de management\\L3: \textbf{mai multe}};
+\end{schema}
+
+\subsection*{Servere}
+\begin{itemize}
+  \item Interfață de rețea fizică \textbf{dedicată} sau \textbf{partajată} cu cele obișnuite.
+  \item \textbf{Dell: iDRAC} (Integrated Dell Remote Access Controller). \textbf{HP: iLO} (Integrated Lights-Out).
+  \item Sistemul de management e \textbf{total izolat de restul serverului} (deși e fizic în aceeași carcasă). \textbf{Nu poți interacționa direct cu sistemul de operare} prin el.
+  \item Se activează \textbf{independent, la punerea sub tensiune}, chiar dacă serverul e \textbf{oprit} sau nu are sistem de operare.
+  \item Cu licență, pot da \textbf{acces remote la display} și pot adăuga echipamente \textbf{virtuale}: stick USB virtual, unitate optică virtuală.
+\end{itemize}
+
+\begin{schema}{Schema 5: serverul are două lumi separate. Interfața de management merge și când serverul e oprit}
+\node[cc,text width=3.2cm] (u) at (0,2.2) {\ic{laptop={cb}}\\Utilizatori};
+\node[cc,text width=3.2cm] (ad) at (0,-2.6) {\ic{laptop={cb}}\\Administrator};
+\node[draw=black!50,rounded corners=6pt,fill=cb!20,minimum width=8cm,minimum height=7.2cm,anchor=west] (box) at (5.5,0) {};
+\node[font=\small\bfseries,anchor=north] at ([yshift=-2mm]box.north) {Serverul (aceeași carcasă)};
+\node[cs,text width=6.2cm] (os) at (9.5,1.6) {\ic{server={cb}}\\Sistem de operare\\interfețe de rețea obișnuite};
+\node[ca,text width=6.2cm] (id) at (9.5,-1.9) {\ic{server={co}}\\\textbf{iDRAC} (Dell) / \textbf{iLO} (HP)\\\scriptsize izolat de OS, pornește la punerea sub tensiune};
+\draw[ar] (u) -- node[lab]{trafic obișnuit} (os.west);
+\draw[ar] (ad) -- node[lab]{management} (id.west);
+\node[cn,text width=4.2cm,anchor=west] at (14.4,-1.9) {display remote\\USB virtual\\unitate optică virtuală\\\scriptsize (după licență)};
+\end{schema}
+
+\subsection*{Alte echipamente}
+\begin{itemize}
+  \item Majoritatea echipamentelor din rețea au o interfață de configurare și monitorizare la nivel \textbf{Ethernet-IP}.
+\end{itemize}
+
+\subsection*{Securitate (slide 71)}
+\begin{itemize}
+  \item Sistemele de management sunt module software/hardware \textbf{slabe în resurse} și \textbf{slabe în politici de securitate}.
+  \item Prin ele se pot schimba \textbf{radical} configurațiile, se pot \textbf{reseta la setările din fabrică}, iar la servere se pot \textbf{șterge datele} de pe stocare.
+  \item De aceea, rețeaua de management se ține \textbf{complet separată} de rețeaua de date, \textbf{cel puțin logic}, prin \textbf{VLAN-uri separate}. Accesul e \textbf{restricționat doar la administratorii de rețea}.
+\end{itemize}
+
+\begin{schema}{Schema 6: rețeaua de management separată de cea de date (prin VLAN-uri). Doar administratorii intră în ea}
+\node[cc,text width=2.8cm] (cl) at (0,3.0) {\ic{laptop={cb}}\\Clienți};
+\node[cs,text width=3.0cm] (srv) at (5.2,3.0) {\ic{server={cb}}\\Servere\\\scriptsize NIC obișnuit};
+\begin{scope}[on background layer]\node[grp,fit=(cl)(srv),inner sep=12pt,fill=cb!20,label={[font=\scriptsize\bfseries]above:VLAN de date}] {};\end{scope}
+\node[ca,text width=2.8cm] (m1) at (0,-3.6) {\ic{switch={co}}\\Switch\\\scriptsize management};
+\node[ca,text width=2.8cm] (m2) at (3.4,-3.6) {\ic{switch={co}}\\Router\\\scriptsize management};
+\node[ca,text width=2.8cm] (m3) at (6.8,-3.6) {\ic{server={co}}\\iDRAC / iLO};
+\begin{scope}[on background layer]\node[grp,fit=(m1)(m3),inner sep=12pt,fill=cr!35,label={[font=\scriptsize\bfseries]above:VLAN de management}] (mg) {};\end{scope}
+\node[plain,text width=1.6cm] (w) at (10.8,-3.6) {\ic{wall={cr}}\\acces restricționat};
+\node[cc,text width=2.8cm] (adm) at (13.8,-3.6) {\ic{laptop={cg}}\\Administrator\\de rețea};
+\draw[ar] (adm) -- (w); \draw[ar] (w) -- (mg.east);
+\draw[xar] (cl.south) -- ++(0,-1.2) -| node[lab,pos=0.2,text=red!70!black]{fără acces} ([xshift=-12mm]mg.north);
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{capcana}
+\begin{itemize}
+  \item \textbf{Segregare $\neq$ segmentare.} Segmentarea $=$ subnetting. Segregarea (VLAN) $=$ izolare \textbf{logică, nu galvanică}, chiar în același switch.
+  \item VLAN $=$ \textbf{IEEE 802.1q} (dot1q), nivelul \textbf{2}, adaugă \textbf{4 bytes} la frame-ul Ethernet.
+  \item \textbf{TPID $=$ 0x8100}. TCI $=$ PCP (3 biți, prioritate 802.1p) $+$ DEI (1 bit, poate fi ignorat la congestie) $+$ VID (12 biți, ID-ul VLAN).
+  \item Switch-ul trebuie să \textbf{suporte 802.1q}. Nu toate îl suportă.
+  \item \textbf{Clienții procesează doar UNTAGGED.} VLAN-ul se face în switch.
+  \item \textbf{ACCESS}: un singur VLAN. Intră UNTAGGED și i se \textbf{pune} tag-ul. Iese cu tag-ul \textbf{scos}.
+  \item \textbf{TRUNK}: mai multe VLAN-uri, între switch-uri. Pachetele care intră și ies sunt \textbf{obligatoriu TAGGED}. PVID (UNTAGGED pentru un singur VLAN) e \textbf{opțional}, depinde de switch.
+  \item \textbf{OOB} $=$ interfață Ethernet-IP dedicată, \textbf{doar pentru configurare}.
+  \item Switch \textbf{L2}: o singură interfață logică de management. \textbf{L3}: mai multe.
+  \item \textbf{iDRAC $=$ Dell}, \textbf{iLO $=$ HP}. Sunt izolate de OS și \textbf{merg și cu serverul oprit}.
+  \item Rețeaua de management se separă de cea de date, \textbf{cel puțin logic prin VLAN-uri}, și e accesibilă \textbf{doar administratorilor}.
+\end{itemize}
+\end{capcana}
+\end{document}
