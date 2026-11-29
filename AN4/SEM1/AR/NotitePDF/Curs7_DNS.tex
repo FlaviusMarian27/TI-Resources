@@ -1,58 +1,13 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.2cm]{geometry}
-\usepackage{fontspec}
-\setmainfont{Latin Modern Roman}
-\setmonofont{Latin Modern Mono}
-\usepackage[provide=*]{babel}
-\babelprovide[import,main]{romanian}
-\usepackage{xcolor}
-\usepackage{booktabs,tabularx,array}
-\usepackage{graphicx}
-\usepackage{enumitem}
-\usepackage{listings}
-\usepackage[most]{tcolorbox}
-\usepackage[hidelinks]{hyperref}
-\usepackage{titlesec}
-\usepackage{fancyhdr}
-\usepackage{needspace}
-
-\definecolor{accent}{HTML}{1F5F8B}
-\definecolor{trap}{HTML}{B3261E}
-
-\titleformat{\section}{\Large\bfseries\color{accent}}{}{0pt}{}[\vspace{0.2em}\color{accent}\titlerule]
-\titlespacing*{\section}{0pt}{1.6em}{0.8em}
-\setlist{itemsep=0.25em,topsep=0.3em}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{0.4em}
-
-\pagestyle{fancy}
-\fancyhf{}
-\renewcommand{\headrulewidth}{0.3pt}
-\fancyhead[L]{Administrarea rețelelor}
-\fancyhead[R]{Curs 7 -- DNS}
-\fancyfoot[C]{\thepage}
-
-\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{black!4},frame=single,
-  rulecolor=\color{black!20},xleftmargin=0.5em,xrightmargin=0.5em,
-  columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=true}
-
-\newtcolorbox{capcana}[1][Capcană de examen]{enhanced,colback=trap!5,colframe=trap,
-  fonttitle=\bfseries,title={\,#1},boxrule=0.6pt,arc=2pt,left=6pt,right=6pt}
-
-% imagine: se afișează doar dacă fișierul există
-\newcommand{\img}[3][0.85]{\IfFileExists{#2}{\begin{center}
-  \includegraphics[width=#1\linewidth]{#2}\\[-0.2em]{\small\itshape #3}\end{center}}{}}
-
-\newcommand{\cod}[1]{\texttt{#1}}
+\input{preambul}
+\newcommand{\cursnr}{Curs 7 -- DNS}
+\input{icoane}
 
 \begin{document}
+\titlu{DNS -- Domain Name System}{Administrarea rețelelor \textbullet{} Curs 7 \textbullet{} Secțiunea VI (slide 72--80)}
 
-\begin{center}
-  {\Huge\bfseries\color{accent} DNS -- Domain Name System}\\[0.4em]
-  {\large Administrarea rețelelor \textbullet{} Curs 7 \textbullet{} Secțiunea VI}
-\end{center}
-
-\section{Ce este DNS}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{1. Ce este DNS (slide 73--74)}
 \begin{itemize}
   \item Translatează un nume într-o adresă IP. Poate face și procesul invers, numit \textbf{Reverse DNS}.
   \item Este un sistem distribuit de servere și protocoale care gestionează baze de date cu nume de calculatoare, servere sau servicii din Internet.
@@ -70,23 +25,94 @@
   \end{itemize}
 \end{itemize}
 
-\img[0.8]{Images/DNS_AR.png}{Ierarhia serverelor DNS (curs AR, slide 74)}
-\img[0.62]{Images/DNS_INT.jpg}{Schema procesului DNS pe Internet}
+\begin{schema}{Schema 1: ierarhia DNS (exemplul din slide 74). Citești numele de la dreapta la stânga}
+\node[cs,text width=2.5cm] (ra) at (-4.4,0) {\ic{server={cb}}\\a.root-servers.net\\198.41.0.4};
+\node[cs,text width=2.5cm] (rb) at (-1.3,0) {\ic{server={cb}}\\b.root-servers.net\\170.247.170.2};
+\node at (1.1,-0.6) {\Large\ldots};
+\node[cs,text width=2.5cm] (rm) at (3.5,0) {\ic{server={cb}}\\m.root-servers.net\\202.12.27.33};
+\begin{scope}[on background layer]\node[grp,fit=(ra)(rb)(rm)] (root) {};\end{scope}
+\node[anchor=south east,font=\scriptsize\bfseries] at (root.south east) {ROOT};
+\foreach \x/\n in {-5.6/com,-3.4/net,-1.2/ro,1.0/org,3.2/edu,5.4/de}{\node[cn,text width=1.2cm,font=\footnotesize\bfseries] (t\n) at (\x,-3.9) {.\n}; \draw[ar] (root.south) -- (t\n.north);}
+\node[cst,text width=1.9cm] (gov) at (-4.0,-6.6) {gov.ro};
+\node[cst,text width=1.9cm] (upt) at (3.0,-6.6) {upt.ro};
+\draw[ar] (tro) -- (gov); \draw[ar] (tro) -- (upt);
+\node[cst,text width=2.0cm] (mai) at (-5.5,-8.6) {mai.gov.ro};
+\node[cst,text width=2.4cm] (uef) at (-2.5,-8.6) {uefiscdi.gov.ro};
+\node[cst,text width=2.5cm] (www) at (-5.5,-10.6) {www.mai.gov.ro};
+\draw[ar] (gov) -- (mai); \draw[ar] (gov) -- (uef); \draw[ar] (mai) -- (www);
+\node[cst,text width=2.4cm] (stu) at (0.4,-8.6) {student.upt.ro};
+\node[cst,text width=1.9cm] (cs) at (3.2,-8.6) {cs.upt.ro};
+\node[cst,text width=1.9cm] (cv) at (6.0,-8.6) {cv.upt.ro};
+\draw[ar] (upt) -- (stu); \draw[ar] (upt) -- (cs); \draw[ar] (upt) -- (cv);
+\node[cst,text width=2.6cm] (vis) at (1.6,-10.6) {vision.cs.upt.ro};
+\node[cst,text width=2.6cm] (dsp) at (4.8,-10.6) {dsplabs.cs.upt.ro};
+\draw[ar] (cs) -- (vis); \draw[ar] (cs) -- (dsp);
+\node[note,anchor=west,text width=2.5cm] at (-9.9,0) {\textbf{Nivel 1}\\ROOT};
+\node[note,anchor=west,text width=2.5cm] at (-9.9,-3.9) {\textbf{Nivel 2}\\TLD};
+\node[note,anchor=west,text width=2.5cm] at (-9.9,-8.6) {\textbf{Nivel 3}\\Authoritative\\(domenii obișnuite)};
+\end{schema}
 
-\section{ROOT DNS Servers}
+\begin{schema}{Schema 2: cum se rezolvă \texttt{www.upt.ro}. Fiecare nivel te trimite mai departe, doar ultimul dă IP-ul}
+\node[cc,text width=2.6cm] at (0,0) {\ic{laptop={cb}}\\Client};
+\node[cs,text width=2.6cm] at (5.5,0) {\ic{server={cb}}\\ROOT};
+\node[cs,text width=2.6cm] at (11,0) {\ic{server={cb}}\\TLD (\texttt{.ro})};
+\node[ca,text width=2.6cm] at (16.5,0) {\ic{server={co}}\\Authoritative\\(NS pentru \texttt{upt.ro})};
+\foreach \x in {0,5.5,11,16.5}{\draw[dashed,black!45] (\x,-1.6) -- (\x,-10.4);}
+\draw[ar] (0,-2.2) -- node[lab]{\cn1 \texttt{www.upt.ro}?} (5.5,-2.2);
+\draw[ar] (5.5,-3.3) -- node[lab]{\cn2 TLD-ul \texttt{.ro} e la serverul X\\(ROOT se oprește aici)} (0,-3.3);
+\draw[ar] (0,-4.7) -- node[lab]{\cn3 \texttt{www.upt.ro}?} (11,-4.7);
+\draw[ar] (11,-5.8) -- node[lab]{\cn4 deleagă: NS-ul lui \texttt{upt.ro}} (0,-5.8);
+\draw[ar] (0,-7.2) -- node[lab]{\cn5 \texttt{www.upt.ro}?} (16.5,-7.2);
+\draw[ar] (16.5,-8.3) -- node[lab]{\cn6 adresa IP asociată} (0,-8.3);
+\node[cn,text width=5cm] at (3.5,-10.9) {\cn7 Clientul folosește IP-ul\\ca să acceseze serviciul};
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{2. ROOT DNS Servers (slide 75)}
 \begin{itemize}
+  \item Implementează \textbf{bazele de date fundamentale} ale DNS. Conțin \textbf{doar înregistrările pentru TLD-uri} (\cod{.ro}, \cod{.edu}, \cod{.com}\ldots).
   \item \textbf{Rol}: Root nu rezolvă domeniul complet, ci doar îți spune care server \textbf{TLD} se ocupă de ultima etichetă (de exemplu \cod{.ro}).
   \item Există \textbf{13 servere root} (a--m), fiecare cu \textbf{IP fix și nume de domeniu fix} (\cod{a.root-servers.net} \ldots{} \cod{m.root-servers.net}).
-  \item Fiecare dintre cele 13 este implementat \textbf{redundant în mai multe zone geografice} (harta este pe root-servers.org).
+  \item Fiecare dintre cele 13 este implementat \textbf{redundant în mai multe zone geografice} (harta este pe \cod{root-servers.org}).
   \item Fiecare device care se poate conecta la Internet are \textbf{o listă inițială cu serverele root}, inclusă în sistemul de operare.
-  \item Serverele root sunt \textbf{nerecursive}.
-  \item Operatori (tabelul de pe slide): a și j = Verisign; b = USC-ISI; c = Cogent; d = Univ.\ Maryland; e = NASA; f = ISC; g = US DoD; h = US Army; i = Netnod; k = RIPE NCC; l = ICANN; m = WIDE Project.
+  \item Serverele root sunt \textbf{nerecursive}: nu răspund pentru serverele authoritative.
 \end{itemize}
 
-\img[0.72]{Images/map_root_servers.jpg}{Harta serverelor root}
-\img[0.78]{Images/Tabel_Root_SV.png}{Tabelul serverelor root (slide 75)}
+\begin{schema}{Schema 3: cele 13 servere root. Dispozitivul le știe dintr-o listă din sistemul de operare}
+\node[cc,text width=3.2cm] (dev) at (-4.2,0) {\ic{laptop={cb}}\\Orice dispozitiv\\(lista root e în SO)};
+\foreach \i/\l in {0/a,1/b,2/c,3/d,4/e,5/f,6/g,7/h,8/i,9/j,10/k,11/l,12/m}{\node[plain,text width=1cm] (r\l) at (0.3+1.25*\i,0) {\ic{server={cb}}\\\textbf{\l}};}
+\begin{scope}[on background layer]\node[grp,fit=(ra)(rm)] (rg) {};\end{scope}
+\draw[ar] (dev) -- node[lab]{pornește de aici} (rg.west);
+\node[note,text width=7cm] at (7.0,-2.6) {fiecare literă $=$ \textbf{IP fix + nume fix}\\fiecare e \textbf{redundant în mai multe zone geografice}\\\textbf{nerecursive}: rezolvă doar TLD-uri și se opresc};
+\end{schema}
 
-\section{TLD Servers}
+\renewcommand{\arraystretch}{1.25}
+{\small
+\begin{tabularx}{\linewidth}{@{}l l l Y@{}}
+\toprule
+\textbf{Hostname} & \textbf{IPv4} & \textbf{IPv6} & \textbf{Operator}\\
+\midrule
+a.root-servers.net & 198.41.0.4 & 2001:503:ba3e::2:30 & Verisign, Inc.\\
+b.root-servers.net & 170.247.170.2 & 2801:1b8:10::b & University of Southern California, ISI\\
+c.root-servers.net & 192.33.4.12 & 2001:500:2::c & Cogent Communications\\
+d.root-servers.net & 199.7.91.13 & 2001:500:2d::d & University of Maryland\\
+e.root-servers.net & 192.203.230.10 & 2001:500:a8::e & NASA (Ames Research Center)\\
+f.root-servers.net & 192.5.5.241 & 2001:500:2f::f & Internet Systems Consortium, Inc.\\
+g.root-servers.net & 192.112.36.4 & 2001:500:12::d0d & US Department of Defense (NIC)\\
+h.root-servers.net & 198.97.190.53 & 2001:500:1::53 & US Army (Research Lab)\\
+i.root-servers.net & 192.36.148.17 & 2001:7fe::53 & Netnod\\
+j.root-servers.net & 192.58.128.30 & 2001:503:c27::2:30 & Verisign, Inc.\\
+k.root-servers.net & 193.0.14.129 & 2001:7fd::1 & RIPE NCC\\
+l.root-servers.net & 199.7.83.42 & 2001:500:9f::42 & ICANN\\
+m.root-servers.net & 202.12.27.33 & 2001:dc3::35 & WIDE Project\\
+\bottomrule
+\end{tabularx}}
+\smallskip
+
+{\small\itshape Tabelul serverelor root (slide 75). Verisign operează două: \textbf{a} și \textbf{j}.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{3. TLD Servers (slide 76)}
 \begin{itemize}
   \item Sunt pe \textbf{al doilea nivel după ROOT}. Rezolvă ultimul domeniu de după ultimul punct din URL.
   \item IP-urile lor sunt introduse în baza de date a serverelor ROOT.
@@ -105,9 +131,23 @@
   \item NS-urile către care deleagă TLD-ul se numesc \textbf{servere autorizate (authoritative)}.
 \end{itemize}
 
+\begin{schema}{Schema 4: categoriile de TLD (slide 76). Reserved e singura categorie pe care ROOT nu o rezolvă}
+\tikzset{tl/.style={card,text width=3.5cm,minimum height=2.5cm,anchor=north}}
+\node[cn,text width=2.6cm,font=\footnotesize\bfseries] (top) at (7.2,0) {TLD};
+\node[tl,fill=cb!45] (a1) at (0,-1.6) {\textbf{ccTLD}\\country\\\scriptsize cod de țară, 2 litere\\\texttt{.ro .de .hu .ch}};
+\node[tl,fill=cp!55] (a2) at (4.8,-1.6) {\textbf{Infrastructure}\\\scriptsize primul domeniu creat,\\gestionat de IANA\\\texttt{.arpa}};
+\node[tl,fill=cg!55] (a3) at (9.6,-1.6) {\textbf{gTLD}\\generic\\\scriptsize gestionate de IANA\\\texttt{.com .org .net .edu .gov .mil .top .xyz .win}};
+\node[tl,fill=cy!55] (a4) at (14.4,-1.6) {\textbf{grTLD}\\generic restricted\\\texttt{.name .biz}};
+\node[tl,fill=co!65] (b1) at (2.4,-4.9) {\textbf{sTLD}\\sponsored\\\texttt{.aero .asia .coop .jobs}};
+\node[tl,fill=cgr] (b2) at (7.2,-4.9) {\textbf{tTLD}\\test\\\texttt{.test}};
+\node[tl,fill=cr!60] (b3) at (12.0,-4.9) {\textbf{Reserved}\\\scriptsize rețele interne, teste, aplicații private\\\textbf{nu sunt rezolvate de ROOT}\\\texttt{.example .invalid .local .localhost .onion .internal .alt}};
+\foreach \n in {a1,a2,a3,a4,b1,b2,b3}{\draw[-{Stealth[length=2mm]},black!60] (top.south) -- (\n.north);}
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \Needspace{14\baselineskip}
-\section{DNS Records (RR)}
-Pentru fiecare domeniu sau subdomeniu se creează o \textbf{zonă} (similar cu o bază de date text) cu Resource Records.
+\section{4. DNS Records (RR) (slide 77)}
+Pentru fiecare domeniu sau subdomeniu se creează o \textbf{zonă} (similar cu o bază de date text) cu Resource Records. RR-urile se aplică de obicei \textbf{subdomeniului/domeniului curent}.
 
 \medskip
 \renewcommand{\arraystretch}{1.35}
@@ -137,11 +177,42 @@ _service._proto.name. ttl IN SRV priority weight port target
 _sip._tcp.example.com. 86400 IN SRV 20 0 5060 backupbox.example.com
 \end{lstlisting}
 
+\begin{schema}{Schema 5: exemplul SRV din slide, câmp cu câmp}
+\tikzset{tk/.style={draw=black!55,rounded corners=2pt,font=\ttfamily\small,minimum height=8mm,inner sep=3pt,anchor=north}}
+\node[tk,fill=cb!60,minimum width=1.8cm]  (t1) at (0,0) {\_sip};
+\node[tk,fill=cb!60,minimum width=1.8cm]  (t2) at (2.1,0) {\_tcp};
+\node[tk,fill=cb!60,minimum width=3.0cm]  (t3) at (4.8,0) {example.com.};
+\node[tk,fill=cy!70,minimum width=1.8cm]  (t4) at (7.5,0) {86400};
+\node[tk,fill=cy!70,minimum width=1.2cm]  (t5) at (9.2,0) {IN};
+\node[tk,fill=co!70,minimum width=1.4cm]  (t6) at (10.8,0) {SRV};
+\node[tk,fill=cg!70,minimum width=1.4cm]  (t7) at (12.4,0) {20};
+\node[tk,fill=cg!70,minimum width=1.4cm]  (t8) at (14.0,0) {0};
+\node[tk,fill=cg!70,minimum width=1.6cm]  (t9) at (15.7,0) {5060};
+\node[tk,fill=cp!70,minimum width=4.4cm]  (t10) at (19.0,0) {backupbox.example.com};
+\foreach \n/\l in {t1/service,t2/proto,t3/name,t4/ttl,t5/class,t6/tip,t7/priority,t8/weight,t9/port,t10/target}{\node[font=\scriptsize,anchor=north] at ([yshift=-1mm]\n.south) {\l};}
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \Needspace{18\baselineskip}
-\section{SOA Record}
+\section{5. SOA Record (slide 78--79)}
 Record \textbf{obligatoriu} în orice zonă DNS.
 
-\img[0.6]{Images/SOA_RECORD_CURS_AR.png}{Structura SOA și exemplul pentru cs.upt.ro (slide 78)}
+\begin{schema}{Schema 6: SOA-ul pentru \texttt{cs.upt.ro} din slide 78, fiecare valoare cu rolul ei}
+\tikzset{sv/.style={draw=black!55,rounded corners=2pt,font=\ttfamily\small,anchor=west,minimum height=7mm,minimum width=5.4cm,align=left},
+         sl/.style={anchor=west,font=\footnotesize,text width=8.5cm}}
+\def\rows{{"$TTL 86400"}}
+\node[sv,fill=cy!70] at (0,0) {\$TTL 86400};          \node[sl] at (6.0,0) {\textbf{TTL}: cât timp ține cache-ul serverul superior (cel care a delegat)};
+\node[sv,fill=cy!70] at (0,-1.0) {@};                  \node[sl] at (6.0,-1.0) {\textbf{Owner name}: zona. \texttt{@} $=$ numele zonei};
+\node[sv,fill=cy!70] at (0,-2.0) {IN};                 \node[sl] at (6.0,-2.0) {\textbf{Class}: tipul zonei, de obicei \texttt{IN} (Internet)};
+\node[sv,fill=cb!60] at (0,-3.0) {ns.cs.upt.ro.};      \node[sl] at (6.0,-3.0) {\textbf{MNAME}: serverul NS \textbf{primar} al zonei};
+\node[sv,fill=cb!60] at (0,-4.0) {admin.cs.upt.ro.};   \node[sl] at (6.0,-4.0) {\textbf{RNAME}: mailul adminului ($=$ \texttt{admin@cs.upt.ro})};
+\node[sv,fill=cg!70] at (0,-5.2) {2020080302 ;Serial};  \node[sl] at (6.0,-5.2) {\textbf{Serial}: \texttt{2020-08-03}, modificarea nr.\ \texttt{02} din ziua aia};
+\node[sv,fill=cg!70] at (0,-6.2) {7200 ;Refresh};      \node[sl] at (6.0,-6.2) {\textbf{Refresh}: cât de des citește secundarul zona};
+\node[sv,fill=cg!70] at (0,-7.2) {3600 ;Retry};        \node[sl] at (6.0,-7.2) {\textbf{Retry}: cât de des reîncearcă dacă primarul nu răspunde};
+\node[sv,fill=cg!70] at (0,-8.2) {1209600 ;Expire};    \node[sl] at (6.0,-8.2) {\textbf{Expire}: după asta secundarul nu mai răspunde};
+\node[sv,fill=cg!70] at (0,-9.2) {3600 ;Negative...};  \node[sl] at (6.0,-9.2) {\textbf{Minimum TTL} (negative response caching TTL)};
+\node[font=\scriptsize\itshape,anchor=west] at (0,-10.2) {galben $=$ zona, albastru $=$ servere / adminul, verde $=$ serial și timere (valori în secunde)};
+\end{schema}
 
 \subsection*{Câmpuri}
 \begin{itemize}
@@ -158,32 +229,53 @@ Record \textbf{obligatoriu} în orice zonă DNS.
   \end{itemize}
 \end{itemize}
 
-\textbf{Exemplu pentru \cod{cs.upt.ro}:}
-\begin{lstlisting}
-$TTL 86400
-@   IN SOA   ns.cs.upt.ro. admin.cs.upt.ro. (
-         2020080302 ;Serial
-         7200       ;Refresh
-         3600       ;Retry
-         1209600    ;Expire
-         3600       ;Negative response caching TTL
-)
-\end{lstlisting}
+\begin{schema}{Schema 7: RNAME, conversia în ambele sensuri. Punctul roșu $=$ \texttt{@}, punctul cu \texttt{\textbackslash} $=$ punct adevărat din nume}
+\tikzset{em/.style={draw=black!55,rounded corners=2pt,font=\ttfamily\small,minimum height=8mm,inner sep=5pt,fill=cy!60},
+         er/.style={draw=black!55,rounded corners=2pt,font=\ttfamily\small,minimum height=8mm,inner sep=5pt,fill=cb!60}}
+\node[font=\footnotesize\bfseries] at (0,0.9) {adresa de mail};
+\node[font=\footnotesize\bfseries] at (10.5,0.9) {în RNAME (SOA)};
+\node[em] (m1) at (0,0) {admin\textcolor{red}{@}cs.upt.ro};
+\node[er] (r1) at (10.5,0) {admin\textcolor{red}{.}cs.upt.ro};
+\node[em] (m2) at (0,-1.7) {ion.popescu\textcolor{red}{@}cs.upt.ro};
+\node[er] (r2) at (10.5,-1.7) {ion\textcolor{orange!80!black}{\textbackslash.}popescu\textcolor{red}{.}cs.upt.ro};
+\node[em] (m3) at (0,-3.4) {x.y\textcolor{red}{@}aspc.ro};
+\node[er] (r3) at (10.5,-3.4) {x\textcolor{orange!80!black}{\textbackslash.}y\textcolor{red}{.}aspc.ro};
+\foreach \i in {1,2,3}{\draw[bar] (m\i) -- (r\i);}
+\node[font=\scriptsize,fill=white,inner sep=1pt] at (5.2,-0.55) {primul punct nescăpat $\leftrightarrow$ \texttt{@}};
+\end{schema}
 
 \begin{itemize}
   \item \textbf{Serial Number}:
   \begin{itemize}
     \item se schimbă la fiecare modificare a zonei;
-    \item format \textbf{AAAALLZZNN}: AAAALLZZ = data modificării (an, lună, zi), NN = număr incrementat la fiecare modificare din aceeași zi;
+    \item format \textbf{AAAALLZZNN} (\cod{<an><lună><zi><id>}): AAAALLZZ = data modificării, NN = număr incrementat la fiecare modificare din aceeași zi. Exemplu: \cod{2020080302} $=$ 3 august 2020, a treia modificare (\cod{02});
     \item identifică modificările pe serverul primar (master). Când un \textbf{secondary} vede că serialul s-a schimbat, pornește actualizarea zonei prin \textbf{zone transfer}.
   \end{itemize}
   \item \textbf{Refresh}: la cât timp (secunde) citesc serverele secundare zona de la primar.
   \item \textbf{Retry}: după cât timp (secunde) reîncearcă secundarele dacă primarul nu răspunde.
   \item \textbf{Expire}: timeout. După această perioadă de inactivitate a primarului, secundarele \textbf{nu mai răspund la interogări}.
-  \item \textbf{Minimum TTL}: similar cu TTL-ul inițial. TTL-ul final $=$ \textbf{minim(TTL, MINIMUM TTL)}.
+  \item \textbf{Minimum TTL} (negative response cache TTL): similar cu TTL-ul inițial. TTL-ul final $=$ \textbf{minim(TTL, MINIMUM TTL)}.
 \end{itemize}
 
-\section{SOA cu configurație minimă}
+\begin{schema}{Schema 8: ce fac Serial, Refresh, Retry și Expire între serverul primar și cel secundar}
+\node[cs,text width=3.4cm] (st) at (5,0) {\ic{server={cb}}\\Server \textbf{secundar}\\la fiecare \textbf{Refresh} citește\\zona de la primar};
+\node[dec,minimum width=3.6cm,minimum height=1.6cm] (d1) at (5,-3.3) {primarul\\răspunde?};
+\draw[ar] (st) -- (d1);
+\node[dec,minimum width=3.6cm,minimum height=1.6cm] (d2) at (0,-6.3) {\textbf{Serial}\\schimbat?};
+\draw[ar] (d1) -- node[lab,pos=0.6]{da} (d2);
+\node[cg,text width=3.2cm] (zt) at (0,-9.2) {\ic{db={cg}}\\\textbf{Zone transfer}\\secundarul ia zona nouă};
+\draw[ar] (d2) -- node[lab]{da} (zt);
+\node[cn,text width=2.8cm] (nu) at (-5.0,-6.3) {Nimic de făcut};
+\draw[ar] (d2) -- node[lab]{nu} (nu);
+\node[ca,text width=3.4cm] (rt) at (10,-6.3) {Reîncearcă la fiecare \textbf{Retry}};
+\draw[ar] (d1) -- node[lab,pos=0.6]{nu} (rt);
+\node[cbad,text width=3.6cm] (ex) at (10,-9.2) {Dacă tot nu răspunde până la \textbf{Expire}: secundarul \textbf{nu mai răspunde la interogări}};
+\draw[ar] (rt) -- (ex);
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{6. Zonă cu configurație minimă (slide 80)}
+Sub SOA-ul de mai sus, slide-ul pune aceste înregistrări:
 \begin{lstlisting}
       IN NS    ns.cs.upt.ro.
       IN NS    ns.upt.ro.
@@ -200,7 +292,20 @@ webmail IN CNAME www
   \item \cod{www} este alias pentru \cod{web}, iar \cod{webmail} este alias pentru \cod{www}.
 \end{itemize}
 
-\img[0.8]{Images/Arhitectura_DNS_infografic.jpg}{Infografic: arhitectura și funcționarea sistemului DNS}
+\begin{schema}{Schema 9: zona \texttt{cs.upt.ro} din slide 80. Toate numele din dreapta ajung la 193.226.12.8}
+\node[cn,text width=2.6cm] (wm) at (0,0) {\ic{browser={cy}}\\webmail};
+\node[cn,text width=2.6cm] (ww) at (4.6,0) {\ic{browser={cy}}\\www};
+\node[cn,text width=2.6cm] (wb) at (9.2,0) {\ic{server={cb}}\\web};
+\node[cst,text width=3.0cm] (ip) at (14.0,0) {\ic{server={cp}}\\\textbf{193.226.12.8}};
+\draw[ar] (wm) -- node[lab]{CNAME} (ww);
+\draw[ar] (ww) -- node[lab]{CNAME} (wb);
+\draw[ar] (wb) -- node[lab]{A} (ip);
+\node[cn,text width=2.6cm] (dom) at (9.2,-3.4) {\ic{folder={cy}}\\domeniul însuși\\(\texttt{cs.upt.ro})};
+\draw[ar] (dom) to[out=0,in=-90] node[lab,pos=0.35]{A} (ip.south);
+\node[cs,text width=3.4cm] (n1) at (0,-3.4) {\ic{server={cb}}\\\texttt{ns.cs.upt.ro}\\A 193.226.12.13};
+\node[cs,text width=3.4cm] (n2) at (4.6,-3.4) {\ic{server={cb}}\\\texttt{ns2}\\A 193.226.12.3};
+\node[note,anchor=north west,text width=7cm] at (-1.4,-5.4) {\textbf{NS-uri} ale zonei (3): \texttt{ns.cs.upt.ro.}, \texttt{ns.upt.ro.}, \texttt{ns1.upt.ro}};
+\end{schema}
 
 \begin{capcana}
 \begin{itemize}
@@ -212,9 +317,17 @@ webmail IN CNAME www
   \item \cod{.arpa} este \textbf{infrastructure}, nu gTLD. \textbf{grTLD} (\cod{.name}, \cod{.biz}) $\neq$ \textbf{sTLD} (\cod{.aero}, \cod{.asia}, \cod{.coop}, \cod{.jobs}).
   \item \textbf{CNAME} este alias pentru un record existent, de obicei A.
   \item \textbf{SOA este obligatoriu} în orice zonă.
-  \item \textbf{RNAME}: primul punct $=$ \cod{@}; punctul din numele dinainte de \cod{@} se scrie \cod{\textbackslash.}
-  \item \textbf{Serial} $=$ AAAALLZZNN; schimbarea lui declanșează zone transfer pe secundare.
+  \item \textbf{RNAME}: primul punct $=$ \cod{@}; punctul din numele dinainte de \cod{@} se scrie \cod{\textbackslash.}. Se poate cere în ambele sensuri: \cod{x.y@aspc.ro} $\leftrightarrow$ \cod{x\textbackslash.y.aspc.ro}.
+  \item \textbf{Serial} $=$ AAAALLZZNN (\cod{<an><lună><zi><id>}); schimbarea lui declanșează zone transfer pe secundare.
   \item \textbf{Refresh} $\neq$ \textbf{Retry} $\neq$ \textbf{Expire}. TTL final $=$ minim(TTL, MINIMUM TTL).
+\end{itemize}
+\end{capcana}
+
+\begin{capcana}[Greșeli de tipar pe slide-uri]
+\begin{itemize}
+  \item Slide 76: \cod{.xzy} în loc de \cod{.xyz}.
+  \item Slide 77: SOA e scris „State of Authority''. Numele real e \textbf{Start of Authority}.
+  \item Slide 80: \cod{ns1.upt.ro} (al treilea NS) nu are punctul final, spre deosebire de celelalte două.
 \end{itemize}
 \end{capcana}
 
