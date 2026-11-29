@@ -1,0 +1,609 @@
+\documentclass[11pt,a4paper]{article}
+\input{preambul}
+\newcommand{\cursnr}{Curs 9 -- Server Email}
+\usepackage{adjustbox}
+\usepackage{url}
+\usetikzlibrary{arrows.meta,positioning,shapes.symbols,shapes.geometric,fit,calc,backgrounds}
+
+\definecolor{cb}{HTML}{DCEBFA}\definecolor{cg}{HTML}{DFF2E1}\definecolor{co}{HTML}{FDEBD0}
+\definecolor{cr}{HTML}{FADBD8}\definecolor{cp}{HTML}{E8DAEF}\definecolor{cy}{HTML}{FCF3CF}
+\definecolor{cgr}{HTML}{EEEEEE}
+\tikzset{
+  box/.style={draw=black!60,rounded corners=3pt,fill=cb,align=center,font=\footnotesize,inner sep=4pt,minimum height=8mm,text width=2.7cm},
+  srv/.style={box,fill=cb}, cli/.style={box,fill=cg}, sto/.style={box,fill=cp},
+  aut/.style={box,fill=co}, bad/.style={box,fill=cr}, neu/.style={box,fill=cy}, ok/.style={box,fill=cg},
+  net/.style={cloud,cloud puffs=11,cloud puff arc=120,aspect=2.2,draw=black!50,fill=cgr,align=center,font=\footnotesize,inner xsep=2pt,inner ysep=2pt},
+  dec/.style={diamond,aspect=2.2,draw=black!60,fill=cy,align=center,font=\scriptsize,inner sep=0pt},
+  ar/.style={-{Stealth[length=2.4mm]},thick},
+  bar/.style={{Stealth[length=2.4mm]}-{Stealth[length=2.4mm]},thick},
+  xar/.style={-{Stealth[length=2.4mm]},thick,red!70!black,dashed},
+  lab/.style={font=\scriptsize,fill=white,inner sep=1.5pt,midway,align=center},
+  grp/.style={draw=black!40,dashed,rounded corners=6pt,inner sep=8pt,fill=black!3},
+  note/.style={draw=black!40,rounded corners=3pt,fill=black!3,align=left,font=\scriptsize,inner sep=4pt},
+  file/.style={draw=black!50,fill=white,font=\scriptsize,minimum width=1.3cm,minimum height=6mm},
+}
+
+\tikzset{
+ pics/server/.style args={#1}{code={\foreach \y in {0.04,0.36,0.68}{\draw[fill=#1,draw=black!70,rounded corners=1.2pt] (-0.5,\y) rectangle (0.5,\y+0.27); \fill[green!55!black] (0.36,\y+0.135) circle (0.04); \draw[black!55,line width=0.4pt] (-0.38,\y+0.135) -- (0.05,\y+0.135);}}},
+ pics/laptop/.style args={#1}{code={\draw[fill=black!75,rounded corners=1.5pt] (-0.42,0.27) rectangle (0.42,0.9); \draw[fill=#1] (-0.36,0.33) rectangle (0.36,0.84); \draw[fill=black!45,rounded corners=1pt] (-0.55,0.14) rectangle (0.55,0.27);}},
+ pics/phone/.style args={#1}{code={\draw[fill=black!75,rounded corners=3pt] (-0.24,0.02) rectangle (0.24,0.98); \draw[fill=#1] (-0.19,0.14) rectangle (0.19,0.88); \fill[white] (0,0.08) circle (0.03);}},
+ pics/tablet/.style args={#1}{code={\draw[fill=black!75,rounded corners=3pt] (-0.42,0.1) rectangle (0.42,0.9); \draw[fill=#1] (-0.36,0.18) rectangle (0.36,0.82);}},
+ pics/db/.style args={#1}{code={\draw[fill=#1,draw=black!70] (-0.38,0.78) -- (-0.38,0.12) arc[start angle=180,end angle=360,x radius=0.38,y radius=0.12] -- (0.38,0.78); \draw[fill=#1!55!white,draw=black!70] (0,0.78) ellipse[x radius=0.38,y radius=0.12]; \draw[draw=black!55] (-0.38,0.5) arc[start angle=180,end angle=360,x radius=0.38,y radius=0.12]; \draw[draw=black!55] (-0.38,0.31) arc[start angle=180,end angle=360,x radius=0.38,y radius=0.12];}},
+ pics/folder/.style args={#1}{code={\draw[fill=#1,draw=black!70,rounded corners=1pt] (-0.5,0.05) rectangle (0.5,0.72); \draw[fill=#1,draw=black!70,rounded corners=1pt] (-0.5,0.72) -- (-0.5,0.86) -- (-0.08,0.86) -- (0.02,0.72) -- cycle;}},
+ pics/env/.style args={#1}{code={\draw[fill=#1,draw=black!70,rounded corners=1pt] (-0.42,0.2) rectangle (0.42,0.78); \draw[draw=black!70] (-0.42,0.78) -- (0,0.46) -- (0.42,0.78);}},
+ pics/browser/.style args={#1}{code={\draw[fill=white,draw=black!70,rounded corners=1.5pt] (-0.5,0.1) rectangle (0.5,0.9); \draw[fill=#1,draw=black!70] (-0.5,0.72) rectangle (0.5,0.9); \foreach \x in {-0.4,-0.3,-0.2}{\fill[black!60] (\x,0.81) circle (0.025);} \draw[black!40] (-0.38,0.58) -- (0.38,0.58); \draw[black!40] (-0.38,0.42) -- (0.2,0.42); \draw[black!40] (-0.38,0.26) -- (0.3,0.26);}},
+ pics/wall/.style args={#1}{code={\fill[red!55!black] (-0.5,0.05) rectangle (0.5,0.95); \foreach \y in {0.275,0.5,0.725}{\draw[white,line width=0.6pt] (-0.5,\y) -- (0.5,\y);} \foreach \x in {-0.15,0.2}{\draw[white,line width=0.6pt] (\x,0.5) -- (\x,0.725); \draw[white,line width=0.6pt] (\x,0.05) -- (\x,0.275);} \foreach \x in {0.02,0.37,-0.33}{\draw[white,line width=0.6pt] (\x,0.275) -- (\x,0.5); \draw[white,line width=0.6pt] (\x,0.725) -- (\x,0.95);}}},
+ pics/lock/.style args={#1}{code={\draw[line width=1.3pt,black!70] (-0.15,0.5) -- (-0.15,0.68) arc[start angle=180,end angle=0,radius=0.15] -- (0.15,0.5); \draw[fill=#1,draw=black!70,rounded corners=2pt] (-0.27,0.1) rectangle (0.27,0.52); \fill[black!70] (0,0.34) circle (0.045);}},
+ pics/key/.style args={#1}{code={\draw[line width=1.6pt,#1] (-0.3,0.5) circle (0.15); \draw[line width=1.6pt,#1] (-0.15,0.5) -- (0.45,0.5); \draw[line width=1.6pt,#1] (0.3,0.5) -- (0.3,0.35); \draw[line width=1.6pt,#1] (0.42,0.5) -- (0.42,0.38);}},
+ pics/doc/.style args={#1}{code={\draw[fill=#1,draw=black!70] (-0.3,0.05) -- (-0.3,0.92) -- (0.12,0.92) -- (0.3,0.74) -- (0.3,0.05) -- cycle; \foreach \y in {0.3,0.45,0.6}{\draw[black!40] (-0.2,\y) -- (0.2,\y);}}},
+ card/.style={draw=black!35,rounded corners=4pt,align=center,font=\scriptsize,inner sep=3pt,text width=2.4cm},
+ cs/.style={card,fill=cb!45}, cc/.style={card,fill=cg!55}, cst/.style={card,fill=cp!55},
+ ca/.style={card,fill=co!65}, cbad/.style={card,fill=cr!60}, cn/.style={card,fill=cy!55},
+ plain/.style={align=center,font=\scriptsize,inner sep=1pt,text width=1.6cm},
+}
+\newcommand{\ic}[1]{\begin{tikzpicture}[baseline=0pt]\useasboundingbox (-0.55,0) rectangle (0.55,1);\pic{#1};\end{tikzpicture}}
+\newcommand{\cn}[1]{\tikz[baseline=(nn.base)]\node[circle,fill=accent,text=white,inner sep=1pt,font=\bfseries\tiny](nn){#1};}
+\newsavebox{\schbox}
+\newenvironment{schema}[1]{\def\schcap{#1}\begin{lrbox}{\schbox}\begin{tikzpicture}[font=\footnotesize]}%
+{\end{tikzpicture}\end{lrbox}\begin{center}\begin{minipage}{\linewidth}\centering\adjustbox{max width=\linewidth}{\usebox{\schbox}}\\[3pt]{\small\itshape\schcap}\end{minipage}\end{center}}
+\newcommand{\mR}[2]{\draw[ar] (0,#1) -- node[above,font=\ttfamily\scriptsize,inner sep=1pt]{#2} (9,#1);}
+\newcommand{\mL}[2]{\draw[ar] (9,#1) -- node[above,font=\ttfamily\scriptsize,inner sep=1pt]{#2} (0,#1);}
+
+\begin{document}
+\titlu{Server Email}{Administrarea rețelelor \textbullet{} Curs 9 \textbullet{} Secțiunea VIII (slide 106--123)}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{1. Generalități (slide 107--108)}
+\begin{itemize}
+  \item Serviciul de email are \textbf{2 componente de bază}:
+  \begin{itemize}
+    \item serverul de \textbf{transport (SMTP)};
+    \item serverul de \textbf{acces la căsuța poștală (IMAP/POP3)}.
+  \end{itemize}
+  \item Mesajele se trimit \textbf{între servere SMTP}, iar utilizatorul le accesează printr-un server \textbf{IMAP sau POP3}.
+  \item \textbf{SMTP face doar transport, nu stocare.} Când primește un mesaj de la alt server SMTP, îl ține \textbf{temporar într-o coadă}, apoi îl trimite la un \textbf{server de stocare (storage)}.
+  \item Transferul din coadă către storage se face prin \textbf{LMTP} (Local Mail Transfer Protocol).
+  \item Aplicații:
+  \begin{itemize}
+    \item \textbf{SMTP:} Postfix, Exim.
+    \item \textbf{IMAP, POP3, LMTP:} Dovecot, Courier.
+  \end{itemize}
+  \item \textbf{Schema slide 108:} între Internet și fiecare rețea sunt 3 componente:
+  \begin{itemize}
+    \item \textbf{Public SMTP Server}, pe \cod{25 tcp}.
+    \item \textbf{IMAP, LMTP Server}, accesat prin IMAP.
+    \item \textbf{Client Outgoing SMTP Server}, pe \cod{465, 587 tcp}.
+    \item Între Public SMTP și IMAP/LMTP legătura e \textbf{LMTP}. Clienții de email folosesc Outgoing SMTP (465/587) și IMAP.
+  \end{itemize}
+\end{itemize}
+
+\begin{schema}{Schema 1: transportul (SMTP) e separat de accesul la căsuță (IMAP/POP3)}
+\node[cs] (a) at (0,0) {\ic{server={cb}}\\Server SMTP\\expeditor};
+\node[cs] (b) at (6.6,0) {\ic{server={cb}}\\Server SMTP destinatar\\(Postfix, Exim)};
+\node[cn] (q) at (6.6,-3.5) {\ic{env={cy}}\\Coadă temporară\\(mesaje în așteptare)};
+\node[cst] (s) at (6.6,-7.0) {\ic{db={cp}}\\Server de stocare\\(Dovecot, Courier)};
+\node[cc] (u) at (0,-7.0) {\ic{laptop={cb}}\\Utilizator\\(client de mail)};
+\draw[ar] (a) -- node[lab]{SMTP} (b);
+\draw[ar] (b) -- (q);
+\draw[ar] (q) -- node[lab]{LMTP} (s);
+\draw[bar] (u) -- node[lab]{IMAP / POP3} (s);
+\node[anchor=west,text width=4.6cm,align=left,font=\scriptsize] at (8.4,-1.5) {\textbf{Transport (SMTP)}\\doar transport, nu stocare};
+\node[anchor=west,text width=4.6cm,align=left,font=\scriptsize] at (8.4,-7.0) {\textbf{Acces la căsuță}\\(IMAP / POP3)};
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{2. Protocolul SMTP (slide 109--113)}
+
+\subsection*{Slide 109 -- bazele}
+\begin{itemize}
+  \item Componentă software pentru \textbf{transportul} mesajelor.
+  \item Serverele SMTP comunică pe \textbf{portul 25 TCP}.
+  \begin{itemize}
+    \item \textbf{Utilizatorul nu (mai) comunică cu serverul de mail pe portul 25}, pentru că e extrem de nesigur.
+    \item Portul 25 e \textbf{strict port de transport între servere}.
+    \item Pe portul 25 \textbf{nu se cere autentificare}.
+  \end{itemize}
+  \item Un server SMTP \textbf{destinatar} se așteaptă ca mesajul să fie pentru \textbf{unul din utilizatorii lui locali}, nu pentru alt server. Altfel îl \textbf{respinge}.
+  \item SMTP e protocol \textbf{ASCII text}, ca http: connection-oriented, text-based, client-server, format dintr-o serie de comenzi text.
+  \item La conexiune, serverul destinație trimite un \textbf{greeting}. Exemplu: \cod{220 mail.recipient.com ESMTP Postfix}
+  \item Clienții \textbf{nu} se conectează la serverul public. Pentru a \textbf{trimite} un email, se conectează la un \textbf{alt server SMTP privat}, folosit exclusiv în acest scop, pe \textbf{465 sau 587}, unde \textbf{trebuie să se autentifice}. Aceste servere nu răspund pentru transmiterea între servere pe portul 25.
+\end{itemize}
+
+\begin{schema}{Schema 2a: cine vorbește pe ce port}
+\node[cs] (p1) at (0,0) {\ic{server={cb}}\\Server SMTP public\\(expeditor)};
+\node[cs] (p2) at (8.6,0) {\ic{server={cb}}\\Server SMTP public\\(destinatar)};
+\draw[bar] (p1) -- node[lab]{port \textbf{25} TCP\\fără autentificare} (p2);
+\node[cc] (c) at (0,-4.2) {\ic{laptop={cb}}\\Client de mail};
+\node[ca] (o) at (8.6,-4.2) {\ic{server={co}}\\Server SMTP privat\\(outgoing)};
+\draw[ar] (c) -- node[lab]{port \textbf{465 / 587}\\cu autentificare} (o);
+\draw[xar] (c) -- node[lab,text=red!70!black]{port 25: nu} (p1);
+\end{schema}
+
+\subsection*{Slide 110 -- EHLO}
+\begin{itemize}
+  \item \cod{HELO} / \cod{EHLO host} $=$ greeting din partea clientului. \textbf{Prima comandă} trimisă.
+  \item Serverul răspunde pe mai multe linii: cod plus câte o \textbf{capabilitate} (\cod{250-SIZE}, \cod{250-PIPELINING}, \cod{250-STARTTLS}, \cod{250-ENHANCEDSTATUSCODES}, \cod{250 8BITMIME}).
+  \item Dacă apare \textbf{\cod{250-STARTTLS}}, se poate începe negocierea \textbf{TLS/SSL}, cu schimb de chei și certificate, un algoritm similar cu cel de la https.
+\end{itemize}
+
+\subsection*{Slide 111--112 -- comenzile principale}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}p{4.2cm} Y@{}}
+\toprule
+\textbf{Comandă} & \textbf{Rol}\\
+\midrule
+\cod{MAIL FROM:<email>} & expeditorul. Adresa se trece între \cod{<...>}\\
+\cod{RCPT TO:<email>} & destinatarul. Între \cod{<...>}. Se trimite \textbf{doar după MAIL FROM}\\
+\cod{DATA} & corpul mesajului. Se termină cu o \textbf{linie care conține doar \cod{.} (punct) și newline}\\
+\cod{QUIT} & încheie comunicația, serverul \textbf{închide socket-ul}\\
+\bottomrule
+\end{tabularx}
+\begin{itemize}
+  \item Răspunsul la fiecare comandă $=$ o linie text cu \textbf{cod de răspuns} și informații despre rezultat (ex.\ \cod{250 2.1.0 Ok}, \cod{250 2.0.0 Ok: queued as 12345ABCDEF}).
+  \item Mesajul poate avea un \textbf{header} cu: From, To, Subject, CC, BCC, Date etc.
+  \begin{itemize}
+    \item Câmpurile din header sunt \textbf{interpretate de clientul de mail} (Thunderbird, Outlook), ca să afișeze mailul prietenos.
+    \item Header-ul se termină cu \textbf{o linie goală}.
+    \item Header-ul \textbf{poate lipsi}.
+    \item Mesajul efectiv se scrie după linia goală.
+  \end{itemize}
+  \item Alte comenzi la care mai răspund serverele: \textbf{AUTH, BDAT, STARTTLS, DSN}.
+\end{itemize}
+
+\begin{schema}{Schema 2b: dialogul SMTP dintre două servere (exemplul din slide)}
+\node[cs,text width=3cm] at (0,0) {\ic{server={cb}}\\Client SMTP\\(serverul sursă)};
+\node[cs,text width=3cm] at (9,0) {\ic{server={cb}}\\Server SMTP\\(destinația)};
+\draw[dashed,black!50] (0,-1.3) -- (0,-12.2);
+\draw[dashed,black!50] (9,-1.3) -- (9,-12.2);
+\mR{-2.0}{conexiune TCP, portul 25}
+\mL{-2.8}{220 mail.recipient.com ESMTP Postfix}
+\mR{-3.6}{EHLO mail.sender.com}
+\mL{-4.4}{250-SIZE, PIPELINING, STARTTLS, ...}
+\draw[ar,dashed] (0,-5.2) -- node[above,font=\ttfamily\scriptsize,inner sep=1pt]{STARTTLS (opțional) $\rightarrow$ TLS} (9,-5.2);
+\mR{-6.0}{MAIL FROM:<alice@sender.com>}
+\mL{-6.8}{250 2.1.0 Ok}
+\mR{-7.6}{RCPT TO:<bob@recipient.com>}
+\mL{-8.4}{250 2.1.5 Ok}
+\mR{-9.2}{DATA + header + corp + ``.''}
+\mL{-10.0}{250 2.0.0 Ok: queued as 12345ABCDEF}
+\mR{-10.8}{QUIT}
+\mL{-11.6}{221 (Service closing)}
+\node[anchor=west,font=\scriptsize\itshape,text width=4cm] at (9.4,-3.6) {prima comandă};
+\node[anchor=west,font=\scriptsize\itshape,text width=4cm] at (9.4,-7.6) {doar după MAIL FROM};
+\node[anchor=west,font=\scriptsize\itshape,text width=4cm] at (9.4,-9.2) {se termină cu linie doar cu ``.''};
+\pic[scale=0.5] at (9.7,-5.55) {lock={cy}};
+\node[anchor=west,font=\scriptsize\itshape] at (10.1,-5.2) {negociere TLS};
+\end{schema}
+
+\subsection*{Slide 113 -- coduri de răspuns}
+\begin{itemize}
+  \item \textbf{1XX -- Positive Preliminary Reply:} acțiunea a început, dar nu s-a terminat. Se folosește extrem de rar.
+  \item \textbf{2XX -- Success:} \textbf{250} OK general; \textbf{235} autentificare cu succes; \textbf{221} Service closing (răspuns la QUIT).
+  \item \textbf{3XX -- Intermediate:} se cer mai multe informații. \textbf{334} folosit la autentificare.
+  \item \textbf{4XX -- Temporary failure:} o reîncercare ulterioară poate reuși.
+  \begin{itemize}
+    \item \textbf{421} Service not available: serverul nu poate răspunde acum și închide conexiunea.
+    \item \textbf{452} Insufficient storage: nu mai e spațiu.
+  \end{itemize}
+  \item \textbf{5XX -- Permanent failure:} nu se poate relua în aceeași formă.
+  \begin{itemize}
+    \item \textbf{500} syntax error (comandă formatată greșit);
+    \item \textbf{501} syntax error in command parameters (comanda e corectă, parametrii nu);
+    \item \textbf{503} secvență incorectă de comenzi.
+  \end{itemize}
+\end{itemize}
+
+\begin{schema}{Schema 2c: clasele de coduri de răspuns SMTP}
+\tikzset{cc/.style={box,text width=2.8cm,minimum height=3.7cm,anchor=north,align=center}}
+\node[cc,fill=cgr] at (0,0) {\textbf{1XX}\\Positive Preliminary\\\scriptsize(a început, nu s-a terminat; rar)};
+\node[cc,fill=cg] at (3.2,0) {\textbf{2XX}\\Success\\\scriptsize 250 OK\\235 autentificare OK\\221 Service closing};
+\node[cc,fill=cy] at (6.4,0) {\textbf{3XX}\\Intermediate\\\scriptsize(se cer mai multe informații)\\334 autentificare};
+\node[cc,fill=co] at (9.6,0) {\textbf{4XX}\\Temporary failure\\\scriptsize(reîncerci mai târziu)\\421 Service not available\\452 Insufficient storage};
+\node[cc,fill=cr] at (12.8,0) {\textbf{5XX}\\Permanent failure\\\scriptsize(nu se reia la fel)\\500 syntax error\\501 parametri greșiți\\503 secvență greșită};
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{3. Protocolul LMTP (slide 114)}
+\begin{itemize}
+  \item Protocol \textbf{derivat din SMTP}: comunicarea dintre serverul SMTP și \textbf{componenta de stocare} din serverele IMAP/POP3.
+  \item Similar cu SMTP, cu \textbf{unele comenzi modificate}. Cea diferită: \textbf{\cod{LHLO}} în loc de HELO/EHLO. Motiv: identificarea și diferențierea serverelor SMTP de cele LMTP.
+  \item Serverul SMTP se conectează prin LMTP la storage, ca să trimită mesajele din coada de așteptare.
+  \item Serverul LMTP e \textbf{subordonat IMAP/POP3} și gestionează \textbf{utilizatorii și căsuțele poștale}.
+  \begin{itemize}
+    \item Verifică dacă destinatarul e un utilizator local cunoscut, altfel \textbf{respinge}.
+    \item Dacă e valid, mesajul se stochează într-un \textbf{arbore de directoare} în căsuța privată. \textbf{Fiecare mesaj $=$ un fișier distinct}, de obicei \textbf{necriptat}, exact cum l-a primit SMTP-ul.
+  \end{itemize}
+  \item \textbf{Nu} se configurează pe porturile SMTP/SMTPS (\textbf{25, 465, 587}). Se configurează fie prin \textbf{UNIX socket} (dacă e pe aceeași mașină cu SMTP-ul public), fie pe \textbf{alt port}, ca să nu creeze confuzie.
+  \item Trebuie \textbf{bine protejat și accesibil strict doar de serverul SMTP}.
+\end{itemize}
+
+\begin{schema}{Schema 3: ce face serverul LMTP cu un mesaj primit de la SMTP}
+\node[cs] (smtp) at (0,0) {\ic{server={cb}}\\Server SMTP public\\(coada de așteptare)};
+\node[cst] (lm) at (6.6,0) {\ic{server={cp}}\\Server LMTP\\(subordonat IMAP/POP3)};
+\draw[ar] (smtp) -- node[lab]{LMTP\\(\texttt{LHLO})} (lm);
+\node[dec,minimum width=3.8cm,minimum height=1.6cm] (d) at (6.6,-3.9) {destinatar $=$\\utilizator local\\cunoscut?};
+\draw[ar] (lm) -- (d);
+\node[cbad] (rej) at (0,-3.9) {\ic{env={cr}}\\Respinge mesajul};
+\draw[ar] (d) -- node[lab]{nu} (rej);
+\node[cst,text width=3cm] (mb) at (13.2,-3.9) {\ic{folder={cy}}\\Căsuța privată\\(arbore de directoare)};
+\draw[ar] (d) -- node[lab]{da} (mb);
+\foreach \x/\n in {11.6/1,13.2/2,14.8/3} {\node[plain] (f\n) at (\x,-7.2) {\ic{doc={white}}\\mesaj \n}; \draw (mb) -- (f\n);}
+\node[font=\scriptsize\itshape] at (13.2,-8.9) {1 mesaj $=$ 1 fișier (de obicei necriptat)};
+\node[note,text width=4.3cm] at (13.2,0.2) {Nu pe porturile 25 / 465 / 587.\\UNIX socket sau alt port.\\Accesibil strict doar de serverul SMTP.};
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{4. Serverul IMAP (slide 115)}
+\begin{itemize}
+  \item \textbf{IMAP} (Internet Message Access Protocol): protocol aplicație (OSI 7), standardizat \textbf{RFC 9051}, acces \textbf{de la distanță} la căsuța poștală.
+  \item Transport \textbf{TCP, portul 143}, protocol \textbf{ASCII text} ca SMTP/LMTP. Structură similară cu SMTP, dar \textbf{altă sintaxă}.
+  \item Clientul de mail (Thunderbird, Outlook, Apple Mail, Canary Mail, eM Client) se conectează la căsuță. Căsuța de pe server e \textbf{sincronizată complet} cu clientul.
+  \begin{itemize}
+    \item Se pot configura \textbf{mai mulți clienți în paralel}, pe dispozitive diferite, mereu sincronizați cu serverul.
+    \item \textbf{POP3} doar \textbf{descarcă} mesajele și le \textbf{șterge} de pe server. E un protocol \textbf{învechit}.
+  \end{itemize}
+  \item Poate fi transportat prin \textbf{SSL/TLS} (negociere de chei și verificare de identitate ca la https). Varianta securizată $=$ \textbf{IMAPS, portul 993 TCP}.
+\end{itemize}
+
+\begin{schema}{Schema 4: IMAP (sincronizare completă) vs.\ POP3 (descarcă și șterge)}
+\node[font=\bfseries] at (6,4.5) {IMAP (143 TCP; IMAPS 993 TCP)};
+\node[cc] (c1) at (0,2.9) {\ic{laptop={cb}}\\Laptop\\(Thunderbird)};
+\node[cc] (c2) at (0,0) {\ic{phone={cb}}\\Telefon\\(Apple Mail)};
+\node[cc] (c3) at (0,-2.9) {\ic{tablet={cb}}\\Tablet\\(eM Client)};
+\node[cs] (imap) at (6,0) {\ic{server={cb}}\\Server IMAP};
+\node[cst] (mb) at (12,0) {\ic{folder={cy}}\\Căsuța poștală\\de pe server};
+\draw[bar] (c1) -- (imap); \draw[bar] (c2) -- (imap); \draw[bar] (c3) -- (imap);
+\draw[bar] (imap) -- node[lab]{sincronizare\\completă} (mb);
+\node[font=\bfseries] at (6,-5.4) {POP3 (învechit)};
+\node[cc] (p) at (0,-7.4) {\ic{laptop={cb}}\\Client POP3};
+\node[cst] (pm) at (12,-7.4) {\ic{folder={cy}}\\Căsuța de pe server};
+\draw[ar] (pm) -- node[lab]{descarcă mesajele} (p);
+\node[cbad,text width=4.2cm,minimum height=0.8cm] at (6,-9.3) {apoi le \textbf{șterge} de pe server};
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{5. Arhitectura exemplu (slide 116--118)}
+
+\subsection*{Schema slide 116}
+\begin{itemize}
+  \item \textbf{Outgoing SMTPS} (Internet 465/587) $\rightarrow$ \textbf{LDAP Server $+$ Database Server} (user management and authentication).
+  \item \textbf{Incoming SMTP} (Internet 25) $\rightarrow$ \textbf{LMTP} $\rightarrow$ \textbf{LMTP Server}.
+  \item \textbf{IMAPS Server} (Internet 993).
+  \item \textbf{Web server / Webmail} (Internet https 443), conectat la IMAPS pe 993.
+  \item \textbf{Storage Server} legat de LMTP Server și de IMAPS Server.
+\end{itemize}
+
+\begin{schema}{Schema 5: arhitectura exemplu de servicii email (refăcută după slide 116)}
+\node[net] (n1) at (0,4.2) {Internet};
+\node[net] (n2) at (0,0) {Internet};
+\node[net] (n3) at (16.6,0) {Internet};
+\node[net] (n4) at (16.6,4.2) {Internet};
+\node[cs] (out) at (3.9,4.2) {\ic{server={cb}}\\Outgoing\\SMTPS Server};
+\node[cs] (inc) at (3.9,0) {\ic{server={cb}}\\Incoming\\SMTP Server};
+\node[ca] (au) at (8.1,4.2) {\ic{db={co}}\\LDAP $+$ Database\\(autentificare)};
+\node[cst] (lm) at (8.1,0) {\ic{server={cp}}\\LMTP Server};
+\node[cs] (im) at (12.3,0) {\ic{server={cb}}\\IMAPS Server};
+\node[cs] (wb) at (12.3,4.2) {\ic{server={cb}}\\Web server\\(Webmail)};
+\node[cst] (st) at (10.2,-3.9) {\ic{db={cp}}\\Storage Server};
+\draw[bar] (n1) -- node[lab]{465/587\\TCP} (out);
+\draw[ar] (out) -- (au);
+\draw[bar] (n2) -- node[lab]{SMTP\\25 TCP} (inc);
+\draw[ar] (inc) -- node[lab]{LMTP} (lm);
+\draw[ar] (lm) -- (au);
+\draw[ar] (im) -- (au);
+\draw[bar] (lm) -- (st);
+\draw[bar] (im) -- (st);
+\draw[bar] (im) -- node[lab]{IMAPS\\993 TCP} (n3);
+\draw[bar] (wb) -- node[lab]{993\\TCP} (im);
+\draw[bar] (wb) -- node[lab]{https\\443 TCP} (n4);
+\begin{scope}[on background layer]
+\node[grp,fit=(out)(inc)(au)(lm)(im)(wb)(st)] (int) {};
+\end{scope}
+\node[anchor=south west,font=\scriptsize\itshape] at (int.south west) {rețea internă};
+\end{schema}
+
+\subsection*{Incoming SMTP server (publicul) -- slide 117}
+\begin{itemize}
+  \item Ascultă \textbf{doar pe 25}, doar pentru a \textbf{recepționa} mesaje din Internet.
+  \item Trimite mesajul mai departe la \textbf{LMTP}.
+  \item Verifică dacă destinatarul e într-un \textbf{domeniu DNS pentru care asigură poșta}, altfel respinge.
+  \item \textbf{Nu permite redirecționarea} către alte servere SMTP, \textbf{nu funcționează ca relay}.
+  \item \textbf{Nu necesită autentificare}, dar servește \textbf{doar domeniile configurate}.
+  \item În Internet comunică \textbf{doar pe 25}.
+\end{itemize}
+
+\begin{schema}{Schema 5a: Incoming SMTP server}
+\node[net] (n) at (0,0) {Internet};
+\node[cs] (i) at (4.6,0) {\ic{server={cb}}\\Incoming SMTP\\(portul 25)};
+\node[dec,minimum width=3.4cm,minimum height=1.6cm] (d) at (9.4,0) {domeniu\\servit?};
+\node[cst] (l) at (14.2,0) {\ic{server={cp}}\\LMTP Server};
+\node[cbad] (r) at (9.4,-3.7) {\ic{env={cr}}\\Respinge};
+\draw[bar] (n) -- node[lab]{25 TCP} (i);
+\draw[ar] (i) -- (d);
+\draw[ar] (d) -- node[lab]{da} (l);
+\draw[ar] (d) -- node[lab]{nu} (r);
+\node[note,text width=10.5cm] at (7.1,-6.2) {$\bullet$ fără autentificare, dar doar domeniile configurate\\$\bullet$ \textbf{nu face relay} către alte servere SMTP\\$\bullet$ în Internet comunică doar pe \textbf{25}\\$\bullet$ mesajul acceptat merge mai departe prin \textbf{LMTP}};
+\end{schema}
+
+\subsection*{Outgoing SMTP server -- slide 117}
+\begin{itemize}
+  \item Folosit \textbf{doar pentru a trimite} mesaje către alte servere. Mesajul îl primește \textbf{de la un client de email}.
+  \item Necesită \textbf{autentificare}: permite trimiterea doar utilizatorilor înregistrați și autentificați.
+  \item \textbf{Nu face el autentificarea și verificarea utilizatorilor}: folosește servicii externe (\textbf{baze de date, LDAP, Radius}).
+  \item Comunică de obicei \textbf{securizat SSL/TLS}, cu \textbf{certificate} pentru identitatea serverului (ca la https).
+  \item Trimite doar pentru domeniile configurate, \textbf{nu face relay}.
+  \item În Internet comunică \textbf{doar pe 465/587}.
+  \item Asigură comunicarea cu clienții de mail pentru \textbf{trimitere}.
+\end{itemize}
+
+\begin{schema}{Schema 5b: Outgoing SMTP server}
+\node[cc] (c) at (0,0) {\ic{laptop={cb}}\\Client de mail\\(Thunderbird, Outlook)};
+\node[cs] (o) at (6.6,0) {\ic{server={cb}}\\Outgoing\\SMTPS Server};
+\node[net] (n) at (13.2,0) {Internet};
+\node[ca,text width=4.2cm] (a) at (6.6,-4.2) {\ic{db={co}}\\Backend de autentificare\\(bază de date, LDAP, Radius)};
+\draw[ar] (c) -- node[lab]{mesaj de trimis\\+ SSL/TLS} (o);
+\pic[scale=0.5] at (3.3,0.65) {lock={cy}};
+\draw[ar] (o) -- node[lab]{465 / 587} (n);
+\draw[bar] (o) -- node[lab]{verifică\\utilizatorul} (a);
+\node[note,text width=8cm] at (6.6,-6.9) {$\bullet$ doar utilizatori autentificați pot trimite\\$\bullet$ trimite doar pentru domeniile configurate, \textbf{fără relay}\\$\bullet$ autentificarea o fac servicii \textbf{externe}};
+\end{schema}
+
+\subsection*{Server IMAP (public) -- slide 118}
+\begin{itemize}
+  \item Acces la căsuță prin clienți de email.
+  \item Folosește \textbf{același backend de autentificare ca Outgoing SMTPS}.
+  \item Pe baza identificării utilizatorului alege căsuța de sincronizat.
+  \item Se poate necriptat, dar \textbf{nu se recomandă}. Se recomandă \textbf{criptat SSL/TLS cu certificate, pe 993}.
+  \item Are acces în rețeaua locală la \textbf{LMTP, storage și backend-ul de autentificare}.
+\end{itemize}
+
+\begin{schema}{Schema 5c: Server IMAP}
+\node[cc] (c) at (0,0) {\ic{laptop={cb}}\\Client de email\\(Thunderbird, Outlook)};
+\node[cs] (im) at (9,0) {\ic{server={cb}}\\Server IMAP};
+\node[ca,text width=3.3cm] (a) at (9,4) {\ic{db={co}}\\Backend de autentificare\\(același ca la Outgoing SMTPS)};
+\node[cst] (st) at (15,0) {\ic{db={cp}}\\Storage};
+\node[cst] (lm) at (15,4) {\ic{server={cp}}\\LMTP Server};
+\draw[bar,green!50!black] ([yshift=3mm]c.east) -- node[lab,above=1pt]{\textbf{993} IMAPS\\(SSL/TLS, recomandat)} ([yshift=3mm]im.west);
+\draw[bar,red!70!black,dashed] ([yshift=-3mm]c.east) -- node[lab,below=1pt]{\textbf{143} necriptat\\(nu se recomandă)} ([yshift=-3mm]im.west);
+\draw[ar] (im) -- node[lab]{identificare\\utilizator} (a);
+\draw[bar] (im) -- node[lab]{căsuța\\utilizatorului} (st);
+\draw[bar] (im) -- (lm);
+\end{schema}
+
+\subsection*{Server WEB (webmail) -- slide 118}
+\begin{itemize}
+  \item Client de mail ca \textbf{aplicație web}: Roundcube, Squirrelmail, Horde.
+  \item Utilizatorul accesează căsuța din web, \textbf{fără instalare sau configurare} pe dispozitiv.
+  \item Folosește \textbf{IMAPS public} pentru vizualizare și \textbf{Outgoing SMTPS} pentru trimitere.
+  \item Fiind sensibilă, se folosește \textbf{https cu certificate semnate}.
+\end{itemize}
+
+\begin{schema}{Schema 5d: Webmail}
+\node[cc] (b) at (0,0) {\ic{browser={cb}}\\Browser\\(fără client instalat)};
+\node[cs,text width=3.4cm] (w) at (6.8,0) {\ic{server={cb}}\\Web server\\(Roundcube, Squirrelmail, Horde)};
+\node[cs] (im) at (13.6,2.8) {\ic{server={cb}}\\IMAPS public\\(vizualizare mesaje)};
+\node[cs] (o) at (13.6,-2.8) {\ic{server={cb}}\\Outgoing SMTPS\\(trimitere mesaje)};
+\draw[bar] (b) -- node[lab]{https\\\textbf{443}} (w);
+\pic[scale=0.5] at (3.4,0.65) {lock={cy}};
+\draw[bar] (w) -- node[lab]{IMAPS\\993} (im);
+\draw[ar] (w) -- node[lab]{SMTPS} (o);
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{6. Securizarea unui sistem de mail (slide 119--121)}
+
+\subsection*{Ce se expune pe Internet (doar astea)}
+\begin{itemize}
+  \item Public mail server: \textbf{25 TCP}.
+  \item Outgoing mail server: \textbf{465/587 TCP}, SSL/TLS cu certificate valide și semnate.
+  \item IMAP server: \textbf{993 TCP}, SSL/TLS cu certificate valide și semnate.
+  \item Public web server: \textbf{443}, https cu certificate valide și semnate.
+  \item \textbf{Restul componentelor nu se expun sub nicio formă.}
+\end{itemize}
+
+\begin{schema}{Schema 6a: ce se expune în Internet și ce rămâne intern}
+\node[net] (n) at (0,0) {Internet};
+\foreach \y in {-5.6,-4.5,-3.4,-2.3,-1.2,-0.1,1.0,2.1,3.2,4.3} {\pic[scale=1.2] at (3.6,\y) {wall={cr}};}
+\node[font=\scriptsize\bfseries,text=red!60!black] at (3.6,6.0) {firewall};
+\node[cc] (e1) at (8.2,4.2) {\ic{server={cg}}\\Public mail server\\\textbf{25 TCP}};
+\node[cc,text width=2.8cm] (e2) at (8.2,1.4) {\ic{server={cg}}\\Outgoing mail server\\\textbf{465/587} + SSL/TLS};
+\node[cc,text width=2.8cm] (e3) at (8.2,-1.4) {\ic{server={cg}}\\IMAP mail server\\\textbf{993} + SSL/TLS};
+\node[cc] (e4) at (8.2,-4.2) {\ic{server={cg}}\\Public web server\\\textbf{443} https};
+\foreach \e in {e1,e2,e3,e4} {\draw[ar,green!40!black] (n) -- (\e.west);}
+\node[cbad] (i1) at (14.4,4.2) {\ic{server={cr}}\\LMTP Server};
+\node[cbad] (i2) at (14.4,1.4) {\ic{db={cr}}\\Storage};
+\node[cbad] (i3) at (14.4,-1.4) {\ic{db={cr}}\\Backend de autentificare};
+\node[cbad] (i4) at (14.4,-4.2) {\ic{browser={cr}}\\Management\\(SSH, telnet, web admin)};
+\node[font=\scriptsize\bfseries,text=green!40!black] at (8.2,6.0) {se expun};
+\node[font=\scriptsize\bfseries,text=red!70!black] at (14.4,6.0) {NU se expun sub nicio formă};
+\end{schema}
+
+\subsection*{Firewall-uri către componentele interne}
+\begin{itemize}
+  \item Backend-ul de \textbf{autentificare}: accesibil doar pentru \textbf{LMTP, IMAP, SMTPS}, pe porturile necesare.
+  \item Backend-ul de \textbf{storage}: accesibil doar pentru \textbf{IMAP și LMTP}.
+  \item \textbf{Niciun serviciu de management} în exterior (SSH, telnet, pagini web de administrare etc.).
+\end{itemize}
+
+\begin{schema}{Schema 6b: cine are voie să acceseze backend-urile}
+\node[font=\bfseries] at (3,4.8) {Backend de autentificare};
+\node[cc] (a1) at (0,2.5) {\ic{server={cg}}\\SMTPS};
+\node[cc] (a2) at (0,0) {\ic{server={cg}}\\IMAP};
+\node[cc] (a3) at (0,-2.5) {\ic{server={cg}}\\LMTP};
+\node[ca] (au) at (6,0) {\ic{db={co}}\\Backend de autentificare};
+\node[cbad] (ax) at (0,-5.4) {\ic{server={cr}}\\orice altă componentă};
+\draw[ar,green!40!black] (a1) -- (au); \draw[ar,green!40!black] (a2) -- (au); \draw[ar,green!40!black] (a3) -- (au);
+\draw[xar] (ax) -- node[lab,text=red!70!black]{$\times$} (au);
+\node[font=\bfseries] at (13.6,4.8) {Backend de storage};
+\node[cc] (s1) at (10.6,1.3) {\ic{server={cg}}\\IMAP};
+\node[cc] (s2) at (10.6,-1.3) {\ic{server={cg}}\\LMTP};
+\node[cst] (so) at (16.6,0) {\ic{db={cp}}\\Backend de storage};
+\node[cbad] (sx) at (10.6,-5.4) {\ic{server={cr}}\\orice altă componentă};
+\draw[ar,green!40!black] (s1) -- (so); \draw[ar,green!40!black] (s2) -- (so);
+\draw[xar] (sx) -- node[lab,text=red!70!black]{$\times$} (so);
+\end{schema}
+
+\subsection*{Setări elementare pentru public mail server}
+\begin{itemize}
+  \item \textbf{Fără relay}.
+  \item Respinge toate \textbf{domeniile pe care nu le implementează}.
+  \item Verifică \textbf{listele de spam} (rbl, spamhaus zen, spamcop).
+  \item Folosește \textbf{antispam și antivirus} (ex.\ amavis).
+  \item Face \textbf{reverse DNS} și verifică dacă IP-ul care s-a conectat aparține domeniului din adresa sursă.
+  \item Verifică \textbf{TXT și SPF} ale serverului care trimite.
+  \item Încearcă verificarea semnăturilor \textbf{OpenDKIM}.
+\end{itemize}
+
+\begin{schema}{Schema 6c: verificările făcute de serverul public pentru un mesaj primit}
+\tikzset{st/.style={box,text width=3.2cm,minimum height=1.7cm}}
+\node[plain,text width=2cm] (s0) at (-3.4,0) {\ic{env={cy}}\\mesaj primit\\(port 25)};
+\node[st,fill=cy] (s1) at (0,0) {\textbf{1} Domeniul destinație e implementat?\\\scriptsize altfel respinge};
+\node[st,fill=cy] (s2) at (4.3,0) {\textbf{2} Fără relay};
+\node[st,fill=cy] (s3) at (8.6,0) {\textbf{3} Liste de spam\\\scriptsize rbl, spamhaus zen, spamcop};
+\node[st,fill=cy] (s4) at (12.9,0) {\textbf{4} Antispam $+$ antivirus\\\scriptsize ex.\ amavis};
+\node[st,fill=cy] (s5) at (12.9,-2.9) {\textbf{5} Reverse DNS: IP-ul aparține domeniului sursă?};
+\node[st,fill=cy] (s6) at (8.6,-2.9) {\textbf{6} Verifică TXT / SPF al serverului expeditor};
+\node[st,fill=cy] (s7) at (4.3,-2.9) {\textbf{7} Verifică semnătura OpenDKIM};
+\node[plain,text width=2.2cm] (s8) at (0,-3.1) {\ic{folder={cg}}\\mesaj acceptat\\$\rightarrow$ LMTP};
+\draw[ar] (s0) -- (s1);
+\draw[ar] (s1) -- (s2); \draw[ar] (s2) -- (s3); \draw[ar] (s3) -- (s4);
+\draw[ar] (s4) -- (s5); \draw[ar] (s5) -- (s6); \draw[ar] (s6) -- (s7); \draw[ar] (s7) -- (s8);
+\node[font=\scriptsize\itshape,text=red!70!black] at (6.4,-4.8) {orice verificare picată $\rightarrow$ mesajul poate fi respins};
+\end{schema}
+
+\subsection*{DKIM -- DomainKeys Identified Mail (slide 120)}
+\begin{itemize}
+  \item Adaugă o \textbf{semnătură criptografică} mesajului \textbf{înainte de trimitere}, ca să detecteze \textbf{alterări} între transmițător și receptor.
+  \item Semnătura se calculează din \textbf{header $+$ conținut} și e criptată cu o \textbf{cheie privată} din server.
+  \item Se pune în header, în câmpul \textbf{\cod{DKIM-Signature}}.
+  \item Receptorul extrage câmpul și \textbf{decriptează semnătura cu cheia publică} a domeniului, ca să verifice că mailul nu a fost alterat.
+  \item \textbf{Cheia publică} e într-un \textbf{record DNS TXT}: \cod{mail.\_domainkey.example.com}. Slide-ul spune că recordul e inclus în header-ul \cod{DKIM-Signature}.
+\end{itemize}
+
+\begin{schema}{Schema 6d: cum funcționează DKIM}
+\node[font=\bfseries] at (0,6.4) {Serverul expeditorului};
+\node[font=\bfseries] at (14,6.4) {Serverul receptorului};
+\node[cn] (m) at (0,4.4) {\ic{env={cy}}\\Mesaj\\(header $+$ conținut)};
+\node[cs] (sg) at (0,0.9) {\ic{key={red!70!black}}\\Semnătură criptografică\\cu \textbf{cheia privată}};
+\node[cn] (h) at (0,-2.9) {\ic{env={cy}}\\Mesaj $+$ header\\\texttt{DKIM-Signature}};
+\node[net] (in) at (7,-2.9) {Internet};
+\node[cn] (r1) at (14,-2.9) {\ic{env={cy}}\\Extrage câmpul\\\texttt{DKIM-Signature}};
+\node[cs] (r2) at (14,0.9) {\ic{key={green!50!black}}\\Decriptează semnătura cu \textbf{cheia publică}};
+\node[ca,text width=4.3cm] (dns) at (14,4.6) {\ic{server={co}}\\DNS: record TXT\\\texttt{mail.\_domainkey.example.com}\\\scriptsize(cheia publică)};
+\node[cc] (res) at (7.6,0.9) {\ic{lock={cy}}\\Mesaj \textbf{nealterat}?\\\scriptsize altfel a fost alterat pe drum};
+\draw[ar] (m) -- (sg); \draw[ar] (sg) -- (h);
+\draw[ar] (h) -- node[lab]{mesaj\\trimis} (in);
+\draw[ar] (in) -- (r1);
+\draw[ar] (r1) -- (r2);
+\draw[ar] (dns) -- (r2);
+\draw[ar] (r2) -- (res);
+\end{schema}
+
+\subsection*{SPF -- Sender Policy Framework (slide 121)}
+\begin{itemize}
+  \item Sistem \textbf{antispoofing}: autorizează serverele care au dreptul să trimită pentru un domeniu.
+  \item Sintaxă: \cod{v=spf1 mx a <source1> <source2> \textasciitilde all}
+  \item Exemplu: \cod{v=spf1 mx a ip4:10.10.10.1 ip4:10.10.10.2 \textasciitilde all} (sursele sunt adrese IPv4/IPv6).
+  \item Se pune în DNS ca \textbf{TXT și SPF}. Tipul \textbf{SPF e depreciat}, se cere TXT, dar \textbf{se păstrează ambele}, pentru că servere vechi pot căuta încă SPF.
+  \item Cum funcționează: receptorul verifică recordul pentru domeniul expeditorului. Dacă IP-ul serverului care a trimis e în record, serverul e autorizat. Altfel, receptorul îl \textbf{poate respinge}.
+\end{itemize}
+
+\begin{schema}{Schema 6e: verificarea SPF}
+\node[cc,text width=3cm] (s) at (0,0) {\ic{server={cg}}\\Server expeditor\\IP \texttt{10.10.10.1}\\\scriptsize(mail de la @example.com)};
+\node[cs] (r) at (6.8,0) {\ic{server={cb}}\\Server receptor};
+\node[ca,text width=7.4cm] (d) at (6.8,-4.3) {\ic{db={co}}\\DNS example.com, record TXT / SPF:\\\texttt{v=spf1 mx a ip4:10.10.10.1 ip4:10.10.10.2 \textasciitilde all}};
+\node[dec,minimum width=3.4cm,minimum height=1.7cm] (q) at (12.6,0) {IP-ul expeditorului\\e în record?};
+\node[cc,text width=2.4cm] (y) at (17.4,2.4) {\ic{lock={cg}}\\Server \textbf{autorizat}};
+\node[cbad,text width=2.4cm] (nn) at (17.4,-2.4) {\ic{env={cr}}\\Mesajul \textbf{poate fi respins}};
+\draw[ar] (s) -- node[lab]{trimite\\mesajul} (r);
+\draw[ar] (r) -- node[lab,xshift=-3mm]{interogare\\DNS} ([xshift=-6mm]d.north);
+\draw[ar,dashed] ([xshift=6mm]d.north) -- node[lab,xshift=3mm]{record} ([xshift=6mm]r.south);
+\draw[ar] (r) -- node[lab]{compară} (q);
+\draw[ar] (q) -- node[lab]{da} (y);
+\draw[ar] (q) -- node[lab]{nu} (nn);
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{7. Setări DNS -- recordul MX (slide 122--123)}
+\begin{itemize}
+  \item \textbf{MX} $=$ un server de mail de \textbf{incoming (receptor)}, identificat printr-un \textbf{nume de host existent}, autorizat să \textbf{recepționeze} mesaje pentru domeniu.
+  \item Se pot defini \textbf{oricâte} MX cu \textbf{priorități diferite}.
+  \item Exemplu: \cod{@  IN  MX  10 mx1.example.com.} (\cod{10} $=$ prioritatea).
+  \item Necesar ca un server \textbf{expeditor} să afle \textbf{ce server trebuie contactat} pentru domeniul destinatarului.
+  \begin{itemize}
+    \item Exemplu: de la \cod{mail@example1.com} la \cod{mail@example2.com}. Serverul transmițător caută în DNS \textbf{toate MX pentru example2.com}, formează o listă, apoi \textbf{contactează unul} dintre servere.
+  \end{itemize}
+  \item \textbf{Sistemul de mail nu poate funcționa fără acest record.}
+  \item Tutorial pentru o arhitectură minimală: \url{https://workaround.org/ispmail-trixie/}.
+\end{itemize}
+
+\begin{schema}{Schema 7: cum găsește un server destinatarul (exemplul din slide)}
+\node[cc,text width=3.2cm] (s1) at (0,0) {\ic{server={cg}}\\Server transmițător\\example1.com\\\scriptsize(mail@example1.com)};
+\node[ca,text width=3.2cm] (dns) at (8.2,3.8) {\ic{server={co}}\\DNS\\example2.com};
+\node[cn,text width=5.4cm] (l) at (8.2,-3.4) {\ic{doc={white}}\\\scriptsize Lista MX (primul rând din slide;\\al doilea e ilustrativ):\\\texttt{@ IN MX 10 mx1.example2.com.}\\\texttt{@ IN MX 20 mx2.example2.com.}};
+\node[cs,text width=3.2cm] (r) at (16.4,0) {\ic{server={cb}}\\Server receptor\\example2.com};
+\draw[ar] (s1) -- node[lab,xshift=-8mm]{\cn{1} interoghează:\\MX pentru example2.com} (dns);
+\draw[ar] (dns) -- node[lab,pos=0.3,xshift=14mm]{\cn{2} răspunde:\\lista MX} (l);
+\draw[ar] (s1) -- node[lab,below=1pt,pos=0.84,text width=3.6cm]{\cn{3} contactează unul dintre serverele din listă (port 25)} (r);
+\end{schema}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{8. Recapitulare practică: drumul unui email}
+Aceleași lucruri din punctele de mai sus, puse într-un singur exemplu (adresele din slide-ul 112):
+\begin{enumerate}
+  \item \textbf{Alice} scrie mesajul în clientul ei (Thunderbird, Outlook) și îl trimite la serverul \textbf{Outgoing SMTP}, pe \textbf{465/587}, \textbf{cu autentificare} și SSL/TLS.
+  \item Serverul expeditor caută în DNS recordul \textbf{MX} al domeniului lui Bob, ca să afle ce server primește pentru el.
+  \item Între servere mesajul merge pe \textbf{portul 25 TCP}, către \textbf{Public SMTP} al domeniului destinatar.
+  \item Serverul public \textbf{verifică} mesajul: domeniu servit, fără relay, liste de spam, antispam/antivirus, reverse DNS, SPF, DKIM.
+  \item Prin \textbf{LMTP}, mesajul ajunge la storage, ca un fișier în căsuța lui Bob.
+  \item \textbf{Bob} îl citește prin \textbf{IMAPS (993)} din clientul de pe telefon sau prin \textbf{webmail} (https 443).
+\end{enumerate}
+
+\begin{schema}{Schema 8: drumul unui email de la Alice la Bob (recapitulare)}
+\node[cc,text width=2.8cm] (A) at (0,0) {\ic{laptop={cg}}\\Alice\\\scriptsize alice@sender.com};
+\node[cs] (O) at (6,0) {\ic{server={cb}}\\Outgoing SMTP\\(sender.com)};
+\node[ca,text width=3cm] (D) at (11.2,4.4) {\ic{server={co}}\\DNS recipient.com\\(record MX)};
+\node[cs] (P) at (17.2,0) {\ic{server={cb}}\\Public SMTP\\(recipient.com)};
+\node[cst] (L) at (17.2,-4.6) {\ic{server={cp}}\\LMTP Server};
+\node[cst] (S) at (11.2,-4.6) {\ic{db={cp}}\\Storage};
+\node[cs] (I) at (6,-4.6) {\ic{server={cb}}\\IMAPS Server};
+\node[cc,text width=2.8cm] (B) at (0,-4.6) {\ic{phone={cg}}\\Bob\\\scriptsize bob@recipient.com};
+\draw[ar] (A) -- node[lab]{\cn{1} 465/587\\login + TLS} (O);
+\draw[ar] (O) -- node[lab,xshift=-3mm]{\cn{2} MX\\recipient.com?} (D);
+\draw[ar] (O) -- node[lab,pos=0.55]{\cn{3} SMTP 25 TCP (între servere)} (P);
+\draw[ar] (P) -- node[lab]{\cn{5} LMTP} (L);
+\draw[ar] (L) -- node[lab]{stochează} (S);
+\draw[bar] (S) -- (I);
+\draw[bar] (I) -- node[lab]{\cn{6} IMAPS\\993} (B);
+\node[note,text width=3.7cm] at (17.2,3.3) {\cn{4} verifică: domeniu servit, fără relay, spam, antispam/antivirus, reverse DNS, SPF, DKIM};
+\end{schema}
+
+\begin{capcana}
+\begin{itemize}
+  \item \textbf{Portul 25 $=$ doar între servere}, fără autentificare. Utilizatorii trimit pe \textbf{465/587}, cu autentificare.
+  \item \textbf{Porturi:} SMTP 25, SMTPS \textbf{465/587}, IMAP \textbf{143}, IMAPS \textbf{993}, webmail https \textbf{443}. LMTP \textbf{nu} pe 25/465/587 (UNIX socket sau alt port).
+  \item \textbf{SMTP $=$ transport, IMAP $=$ acces la căsuță, LMTP $=$ SMTP $\rightarrow$ storage.}
+  \item \textbf{LHLO} (LMTP) vs.\ \textbf{HELO/EHLO} (SMTP).
+  \item \textbf{POP3} descarcă și șterge, e învechit. \textbf{IMAP} sincronizează complet.
+  \item \textbf{RCPT TO} doar \textbf{după MAIL FROM}. \textbf{DATA} se termină cu \textbf{linie doar cu \cod{.}}. Header-ul se termină cu linie goală și \textbf{poate lipsi}.
+  \item \textbf{4XX $=$ temporar (reîncerci), 5XX $=$ permanent.}
+  \item \textbf{500 / 501 / 503:} comandă greșită / parametri greșiți / secvență greșită.
+  \item \textbf{Public SMTP:} fără relay, doar domeniile lui, fără autentificare. \textbf{Outgoing SMTP:} cu autentificare, doar pentru domeniile lui, fără relay, autentificarea o fac servicii externe (baze de date, LDAP, Radius).
+  \item \textbf{Firewall:} auth backend doar pentru LMTP, IMAP, SMTPS. Storage doar pentru IMAP și LMTP.
+  \item \textbf{Management} (SSH, telnet, web admin) \textbf{nu se expune niciodată} în Internet.
+  \item \textbf{DKIM} $=$ semnătură criptografică (detectează alterarea), cheia publică în TXT \cod{mail.\_domainkey...}, în header \cod{DKIM-Signature}. \textbf{SPF} $=$ lista serverelor autorizate pentru domeniu (antispoofing). Nu le confunda.
+  \item \textbf{SPF $=$ depreciat}, dar se păstrează \textbf{și TXT, și SPF}.
+  \item \textbf{MX} $=$ serverul care \textbf{primește} pentru domeniu, sistemul de mail nu merge fără el.
+\end{itemize}
+\end{capcana}
+
+\bigskip
+\begin{capcana}[Greșeli de tipar pe slide-uri]
+\begin{itemize}
+  \item \textbf{Slide 115:} „SLL/TLS” în loc de \textbf{SSL/TLS}. \textbf{Slide 118:} „necriptat pe portul \textbf{123}” e greșit, IMAP necriptat e pe \textbf{143}.
+  \item \textbf{Slide 107:} scrie că storage-ul servește prin „IMAP sau \textbf{SMTP}”, dar corect e \textbf{IMAP sau POP3}. Mai are și o linie „Serverele de SMTP” neterminată.
+  \item \textbf{Slide 113:} \textbf{235} apare și la 2XX, și la 3XX, dar autentificarea reușită e 2XX. La 3XX e doar \textbf{334}.
+  \item \textbf{Slide 123:} exemplul MX are ambele recorduri (10 și 20) către \cod{mx1.example.com}, probabil unul trebuia \cod{mx2}. Comentariul „Minimum 1 day” e lângă valoarea \textbf{300} din SOA.
+\end{itemize}
+\end{capcana}
+\end{document}
