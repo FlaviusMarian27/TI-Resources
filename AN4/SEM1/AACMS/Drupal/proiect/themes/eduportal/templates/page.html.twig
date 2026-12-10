@@ -1,0 +1,25 @@
+<div class="layout">
+  <header class="site-header">
+    <div class="branding">
+      {{ page.header }}
+    </div>
+    <nav class="site-nav">
+      {{ page.primary_menu }}
+    </nav>
+  </header>
+
+  <main class="site-main">
+    <div class="content">
+      {{ page.content }}
+    </div>
+    {% if page.sidebar %}
+      <aside class="sidebar">
+        {{ page.sidebar }}
+      </aside>
+    {% endif %}
+  </main>
+
+  <footer class="site-footer">
+    {{ page.footer }}
+  </footer>
+</div>

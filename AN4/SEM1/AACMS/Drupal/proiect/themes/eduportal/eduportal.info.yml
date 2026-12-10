@@ -1,0 +1,13 @@
+name: EduPortal
+type: theme
+description: 'Tema EduPortal, creata de la zero.'
+core_version_requirement: ^11
+base theme: false
+libraries:
+  - eduportal/global-styling
+regions:
+  header: Header
+  primary_menu: 'Meniu principal'
+  content: Continut
+  sidebar: 'Bara laterala'
+  footer: Subsol

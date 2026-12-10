@@ -1,0 +1,823 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+\usepackage{polyglossia}
+\setdefaultlanguage{romanian}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{bordo}{HTML}{7A1F2B}
+\definecolor{auriu}{HTML}{D4A017}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+\titleformat{\section}{\needspace{10\baselineskip}\Large\bfseries\color{bordo}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\needspace{6\baselineskip}\large\bfseries\color{bordo}}{\thesubsection}{0.6em}{}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=8pt,
+  belowskip=8pt
+}
+
+\newtcolorbox{atentie}{colback=auriu!12,colframe=auriu,boxrule=0.8pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fontupper=\small}
+\newtcolorbox{nota}{colback=bordo!5,colframe=bordo,boxrule=0.8pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fontupper=\small}
+
+\newcommand{\captura}[2]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{img/#1}
+    \caption{#2}
+  \end{figure}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{bordo}EduPortal -- Drupal 11 în HA cu Docker}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\Huge\bfseries\color{bordo} EduPortal\par}
+  \vspace{0.4cm}
+  {\Large Cursuri și Evenimente Academice\par}
+  \vspace{1.2cm}
+  {\large Ghid pas cu pas: Drupal 11 în High Availability\\cu Docker Compose și temă creată de la zero\par}
+  \vspace{2cm}
+  {\color{auriu}\rule{0.6\linewidth}{2pt}\par}
+  \vspace{1cm}
+  Marian Flavius-Andrei\\
+  Administrarea aplicațiilor de tip CMS\\
+  Universitatea Politehnica Timișoara\\[0.5cm]
+  Decembrie 2026
+  \vfill
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Enunțul}
+
+Se dorește realizarea unui portal educațional fictiv,
+\textbf{„EduPortal -- Cursuri și Evenimente Academice”}, folosind Drupal,
+fără teme comerciale sau contribuite. Tema trebuie creată de la zero.
+
+\subsection*{Se va configura}
+\begin{itemize}[nosep]
+  \item Drupal 11.x folosind Docker + Docker Compose
+  \item HA cu minim 3 instanțe Drupal (aceeași bază de date, fișiere partajate între instanțe, inclusiv \texttt{sites/default/files})
+\end{itemize}
+
+\subsection*{Instalarea e validă dacă}
+\begin{itemize}[nosep]
+  \item se poate accesa panoul de administrare;
+  \item baza de date este funcțională;
+  \item fișierele Drupal sunt vizibile pe host.
+\end{itemize}
+
+\subsection*{Trebuie să}
+\begin{itemize}[nosep]
+  \item creați o bază de date dedicată;
+  \item instalați Drupal folosind profilul Standard;
+  \item configurați \texttt{settings.php} (date DB, \texttt{hash\_salt}, \texttt{trusted\_host\_patterns});
+  \item schimbați limba, numele și sloganul site-ului.
+\end{itemize}
+
+\subsection*{Se vor crea}
+\begin{itemize}[nosep]
+  \item 3 pagini statice (\emph{Basic page}): Acasă, Despre portal, Contact;
+  \item 2 articole (\emph{Article}) etichetate cu „Știri”;
+  \item 2 termeni în vocabularul \emph{Tags}: Știri, Anunțuri;
+  \item meniu în \emph{Main navigation}: Acasă, Despre, Știri (pagina termenului), Contact.
+\end{itemize}
+
+\subsection*{Tema}
+Temă manuală, NU sub-temă (\texttt{base theme: false}). Structura minimă:
+\texttt{eduportal.info.yml}, \texttt{eduportal.libraries.yml}, \texttt{css/style.css},
+\texttt{templates/page.html.twig}. Culori: bordo (\#7a1f2b), alb, auriu (\#d4a017).
+Meniul se afișează dinamic (blocul \emph{Main navigation} plasat într-o regiune),
+numele și sloganul prin blocul \emph{Site branding}.
+
+\subsection*{De încărcat}
+\texttt{docker-compose.yml}, \texttt{shell-history.txt}, \texttt{explicatii.txt},
+\texttt{capturi.zip}, \texttt{tema.zip} (maxim 5\,MB pe fișier).
+
+%=====================================================================
+\section{Arhitectura}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Serviciu} & \textbf{Imagine} & \textbf{Rol} \\
+\midrule
+\texttt{db} & \texttt{mariadb:11} & baza de date comună \texttt{eduportal} \\
+\texttt{drupal1/2/3} & \texttt{drupal:11-apache} & cele 3 instanțe Drupal \\
+\texttt{lb} & \texttt{nginx:alpine} & load balancer, port \texttt{8080} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Cele 3 instanțe montează din host aceleași foldere \texttt{./sites}, \texttt{./themes}
+și \texttt{./modules}. Așa fișierele (inclusiv \texttt{sites/default/files}) sunt comune
+și vizibile pe host. Sesiunile Drupal sunt ținute în baza de date, deci utilizatorul
+rămâne logat indiferent la ce instanță îl trimite nginx.
+
+%=====================================================================
+\section{Fișierele Docker}
+
+\subsection{Structura folderului}
+\begin{lstlisting}
+eduportal/
+|-- docker-compose.yml
+|-- nginx.conf
+|-- sites/      <- copiat din imagine
+|-- themes/     <- aici va sta tema
+`-- modules/
+\end{lstlisting}
+
+\subsection{docker-compose.yml}
+Fiecare instanță e scrisă explicit, fără ancore YAML.
+\begin{lstlisting}
+services:
+  db:
+    image: mariadb:11
+    container_name: eduportal_db
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpass
+      MARIADB_DATABASE: eduportal
+      MARIADB_USER: drupal
+      MARIADB_PASSWORD: drupalpass
+    volumes:
+      - db_data:/var/lib/mysql
+
+  drupal1:
+    image: drupal:11-apache
+    container_name: drupal1
+    restart: always
+    depends_on:
+      - db
+    volumes:
+      - ./sites:/opt/drupal/web/sites
+      - ./themes:/opt/drupal/web/themes
+      - ./modules:/opt/drupal/web/modules
+
+  drupal2:
+    image: drupal:11-apache
+    container_name: drupal2
+    restart: always
+    depends_on:
+      - db
+    volumes:
+      - ./sites:/opt/drupal/web/sites
+      - ./themes:/opt/drupal/web/themes
+      - ./modules:/opt/drupal/web/modules
+
+  drupal3:
+    image: drupal:11-apache
+    container_name: drupal3
+    restart: always
+    depends_on:
+      - db
+    volumes:
+      - ./sites:/opt/drupal/web/sites
+      - ./themes:/opt/drupal/web/themes
+      - ./modules:/opt/drupal/web/modules
+
+  lb:
+    image: nginx:alpine
+    container_name: eduportal_lb
+    restart: always
+    depends_on:
+      - drupal1
+      - drupal2
+      - drupal3
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+
+volumes:
+  db_data:
+\end{lstlisting}
+
+\subsection{nginx.conf}
+\begin{lstlisting}
+upstream drupal_cluster {
+    server drupal1:80;
+    server drupal2:80;
+    server drupal3:80;
+}
+
+server {
+    listen 80;
+    client_max_body_size 20M;
+
+    location / {
+        proxy_pass http://drupal_cluster;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+\end{lstlisting}
+
+\begin{atentie}
+\textbf{\texttt{\$http\_host}, nu \texttt{\$host}!} \texttt{\$host} conține doar
+\texttt{localhost}, fără port. Drupal construiește redirect-urile din header-ul
+\texttt{Host}, așa că te trimite pe \texttt{http://localhost/...} (portul 80), unde nu
+ascultă nimic, și primești \emph{ERR\_CONNECTION\_REFUSED} (vezi secțiunea~\ref{sec:probleme}).
+\texttt{\$http\_host} păstrează și portul (\texttt{localhost:8080}).
+\end{atentie}
+
+%=====================================================================
+\section{Pregătirea și pornirea containerelor}
+
+\subsection{Copierea folderului \texttt{sites} din imagine}
+Un bind mount gol ar ascunde conținutul original din container, așa că îl copiem
+întâi pe host.
+\begin{lstlisting}
+mkdir themes modules
+
+docker pull drupal:11-apache
+docker create --name tmp drupal:11-apache
+docker cp tmp:/opt/drupal/web/sites ./sites
+docker rm tmp
+\end{lstlisting}
+
+\subsection{settings.php și folderul files (fără sudo)}
+\begin{lstlisting}
+cp sites/default/default.settings.php sites/default/settings.php
+mkdir -p sites/default/files
+chmod -R 777 sites/default/files
+chmod 666 sites/default/settings.php
+\end{lstlisting}
+
+\begin{nota}
+Variantă cu drepturi de admin (pe PC-ul personal):
+\texttt{sudo chown -R 33:33 sites themes modules} (33 = \texttt{www-data} în container).
+Pe calculatoarele de la facultate nu avem sudo, deci folosim \texttt{chmod}.
+Verifică întâi că \texttt{docker ps} merge fără sudo.
+\end{nota}
+
+\subsection{Pornirea}
+\begin{lstlisting}
+docker compose up -d
+docker compose ps
+\end{lstlisting}
+Trebuie să apară 5 containere în starea \texttt{Up}: \texttt{eduportal\_db},
+\texttt{drupal1}, \texttt{drupal2}, \texttt{drupal3}, \texttt{eduportal\_lb}.
+
+\subsection{Instalarea se face cu o singură instanță}
+\begin{lstlisting}
+docker compose stop drupal2 drupal3
+\end{lstlisting}
+
+\begin{atentie}
+Installer-ul Drupal rulează în mai mulți pași (batch). Dacă load balancer-ul trimite
+fiecare pas la altă instanță, instalarea se poate strica. Cu drupal2 și drupal3 oprite,
+nginx trimite totul la drupal1 (failover).
+\textbf{Între \texttt{stop} și \texttt{start} faci instalarea în browser!}
+\end{atentie}
+
+%=====================================================================
+\section{Instalarea Drupal}
+
+Deschide \texttt{http://localhost:8080} și parcurge installer-ul:
+\begin{enumerate}[nosep]
+  \item \textbf{Choose language:} English. Limba o schimbi după instalare, ca să ai captură cu schimbarea.
+  \item \textbf{Select profile:} \textbf{Standard}.
+  \item \textbf{Database:} MySQL/MariaDB, nume \texttt{eduportal}, user \texttt{drupal},
+        parolă \texttt{drupalpass}, la \emph{Advanced options} host \texttt{db}, port \texttt{3306}.
+  \item \textbf{Configure site:} nume provizoriu \texttt{Site drupal}, email \texttt{admin@test.com},
+        user \texttt{admin}, parolă \texttt{admin}, fus orar Bucharest.
+\end{enumerate}
+
+\begin{atentie}
+La \emph{Database host} se scrie \texttt{db} (numele serviciului din compose), NU \texttt{localhost}.
+\end{atentie}
+
+\captura{05-profil-standard.png}{Alegerea profilului Standard.}
+\captura{06-configurare-site.png}{Pagina de configurare a site-ului.}
+
+După ce ajungi pe pagina principală, logat ca admin, pornești celelalte instanțe:
+\begin{lstlisting}
+docker compose start drupal2 drupal3
+\end{lstlisting}
+
+\subsection{Verificarea tipurilor de conținut}
+\begin{lstlisting}
+docker compose exec db mariadb -u drupal -pdrupalpass eduportal -e "SELECT name FROM config WHERE name LIKE 'node.type.%';"
+\end{lstlisting}
+Trebuie să apară \texttt{node.type.article} și \texttt{node.type.page}.
+
+În testele noastre cu Drupal 11.4, profilul Standard a creat vocabularul \emph{Tags},
+dar nu și tipurile \emph{Basic page} și \emph{Article}. Pe \texttt{/node/add} apare
+„You have not created any content types yet”.
+
+\captura{17-fara-tipuri-continut.png}{Instalare incompletă: nu există tipuri de conținut.}
+
+În Drupal 11, profilul Standard e construit din \emph{recipes}, deci le putem aplica manual:
+\begin{lstlisting}
+docker compose exec -u www-data -w /opt/drupal/web drupal1 php core/scripts/drupal recipe core/recipes/page_content_type
+docker compose exec -u www-data -w /opt/drupal/web drupal1 php core/scripts/drupal recipe core/recipes/article_content_type
+docker compose exec -u www-data -w /opt/drupal/web drupal1 php core/scripts/drupal recipe core/recipes/article_tags
+docker compose restart drupal1 drupal2 drupal3
+\end{lstlisting}
+
+\begin{nota}
+\texttt{-u www-data} face ca fișierele create să aibă ownerul corect.
+\texttt{article\_tags} adaugă câmpul \emph{Tags} pe articole, necesar pentru eticheta „Știri”.
+Mesajul „Deprecated: Calling drupal is deprecated” e doar o notificare.
+Restart-ul golește cache-ul din memorie (APCu) al fiecărei instanțe.
+\end{nota}
+
+%=====================================================================
+\section{Validarea instalării}
+
+\subsection{Panoul de administrare}
+\captura{07-panou-admin.png}{\texttt{http://localhost:8080/admin} e accesibil.}
+
+\subsection{Baza de date funcțională}
+\begin{lstlisting}
+docker compose exec db mariadb -u drupal -pdrupalpass eduportal -e "SHOW TABLES;" | head -20
+\end{lstlisting}
+\captura{08-db-tabele.png}{Tabelele Drupal din baza \texttt{eduportal}.}
+
+\subsection{Fișierele Drupal vizibile pe host}
+\begin{lstlisting}
+ls -l sites/default
+ls -l sites/default/files
+\end{lstlisting}
+\captura{09-fisiere-host.png}{\texttt{settings.php} și folderul \texttt{files} pe host.}
+
+\subsection{HA: toate instanțele văd aceleași fișiere}
+\begin{lstlisting}
+docker compose exec drupal1 ls /opt/drupal/web/sites/default/files
+docker compose exec drupal2 ls /opt/drupal/web/sites/default/files
+docker compose exec drupal3 ls /opt/drupal/web/sites/default/files
+\end{lstlisting}
+\captura{10-ha-fisiere.png}{Output identic pe toate cele 3 instanțe.}
+
+%=====================================================================
+\section{Cerințele „Trebuie să”}
+
+\subsection{Baza de date dedicată și settings.php}
+Baza \texttt{eduportal} și userul \texttt{drupal} sunt create de variabilele \texttt{MARIADB\_*}.
+Userul are drepturi doar pe această bază.
+\begin{lstlisting}
+docker compose exec db mariadb -u drupal -pdrupalpass -e "SHOW DATABASES; SHOW GRANTS;"
+grep -n "hash_salt" sites/default/settings.php
+grep -n -A 10 "^\$databases\['default'\]" sites/default/settings.php
+\end{lstlisting}
+\captura{11-db-grants-settings.png}{Baza dedicată, drepturile userului, \texttt{hash\_salt} și datele DB din \texttt{settings.php}.}
+
+Linia cu \texttt{*} în față (\texttt{/home/example/salt.txt}) e doar un comentariu din template.
+\texttt{hash\_salt}-ul real e generat de installer.
+
+\subsection{trusted\_host\_patterns}
+\begin{lstlisting}
+nano sites/default/settings.php
+\end{lstlisting}
+La finalul fișierului:
+\begin{lstlisting}
+$settings['trusted_host_patterns'] = [
+  '^localhost$',
+  '^127\.0\.0\.1$',
+];
+\end{lstlisting}
+Apoi verifici și blochezi fișierul:
+\begin{lstlisting}
+grep -n -A 3 "^\$settings\['trusted_host_patterns'\]" sites/default/settings.php
+chmod 444 sites/default/settings.php
+\end{lstlisting}
+\captura{12-trusted-grep.png}{\texttt{trusted\_host\_patterns} adăugat.}
+
+Verificare pe \texttt{/admin/reports/status}, la \emph{Trusted Host Settings}:
+\captura{13-trusted-status.png}{Status report: Trusted Host Settings, Enabled.}
+
+\begin{nota}
+Singurul warning rămas (\emph{HTML5 validation}) e o notificare pentru Drupal 12 și nu ține de cerințe.
+\end{nota}
+
+\subsection{Limba site-ului}
+\begin{enumerate}[nosep]
+  \item \texttt{/admin/modules}: bifezi \textbf{Language} și \textbf{Interface Translation}, apoi \textbf{Install} jos de tot.
+  \item \texttt{/admin/config/regional/language}: \textbf{Add language}, alegi Romanian.
+  \item Bifezi \textbf{Default} la Română și salvezi.
+\end{enumerate}
+\captura{14-module-limba.png}{Modulele Language și Interface Translation.}
+\captura{15-limba-romana.png}{Română setată ca limbă implicită, traducerile importate.}
+
+\subsection{Numele și sloganul}
+Pe \texttt{/admin/config/system/site-information}:
+\begin{itemize}[nosep]
+  \item Numele sitului: \texttt{EduPortal – Cursuri și Evenimente Academice}
+  \item Slogan: \texttt{Învățare și evenimente într-un singur loc}
+\end{itemize}
+\captura{16-nume-slogan.png}{Numele și sloganul salvate.}
+
+%=====================================================================
+\section{Conținutul}
+
+\subsection{Cele 3 pagini statice (Basic page)}
+\emph{Conținut → Adăugați conținut → Basic page} (\texttt{/node/add/page}).
+La fiecare, în \emph{Setări meniu} bifezi „Furnizează o legătură de meniu”, cu părintele \texttt{<Main navigation>}.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Titlu} & \textbf{Titlu legătură meniu} & \textbf{Greutate} \\
+\midrule
+Acasă & Acasă & 0 \\
+Despre portal & Despre & 1 \\
+Contact & Contact & 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Greutatea 2 rămâne pentru „Știri”.
+
+\captura{18-pagini.png}{Cele 3 pagini de tip Basic page.}
+
+\subsection{Termenii de taxonomie}
+\emph{Structură → Taxonomie → Tags → Adaugă termen}: \texttt{Știri}, apoi \texttt{Anunțuri}.
+Reții ID-ul termenului Știri (pui mouse-ul pe link: \texttt{/taxonomy/term/1}).
+\captura{19-taxonomie.png}{Termenii Știri și Anunțuri în vocabularul Tags (Etichete).}
+
+\subsection{Cele 2 articole}
+\texttt{/node/add/article}, de exemplu „Sesiunea de examene 2027” și „Conferința studenților TI”.
+La \emph{Tags} scrii \texttt{Știri} și \textbf{alegi termenul din autocomplete}.
+\captura{20-continut-total.png}{Tot conținutul: 3 Basic page și 2 Article.}
+
+\begin{atentie}
+Dacă nu alegi „Știri” din autocomplete, Drupal poate crea un al doilea termen „Știri”.
+Verifică după aceea că în Tags sunt tot 2 termeni.
+\end{atentie}
+
+\subsection{Meniul Main navigation}
+\texttt{/admin/structure/menu/manage/main}. Profilul Standard creează un link implicit
+„Acasă” (\texttt{<front>}), care se dublează cu cel al paginii.
+\captura{21-meniu-initial.png}{Meniul inițial, cu „Acasă” dublat și „Despre portal”.}
+
+\begin{enumerate}[nosep]
+  \item Debifezi \textbf{Activat} la „Acasă”-ul care duce la \texttt{localhost:8080/}, cel implicit fără opțiune de ștergere.
+  \item La „Despre portal” schimbi titlul legăturii în \texttt{Despre}. Legătura rămâne spre pagină.
+  \item \textbf{Adăugare legătură}: titlu \texttt{Știri}, legătură \texttt{/taxonomy/term/1} (scris de mână), greutate 2.
+  \item Ordinea finală: Acasă, Despre, Știri, Contact, apoi \textbf{Salvare}.
+\end{enumerate}
+\captura{22-editare-despre.png}{Editarea legăturii Despre.}
+\captura{23-meniu-final.png}{Meniul final.}
+
+\subsection{Pagina de start}
+Pe \texttt{/admin/config/system/site-information}, la \emph{Pagina de start prestabilită},
+pui \texttt{/node/1} (pagina Acasă).
+
+%=====================================================================
+\section{Tema EduPortal}
+
+\subsection{Structura}
+\begin{lstlisting}
+mkdir -p themes/eduportal/css themes/eduportal/templates
+cd themes/eduportal
+\end{lstlisting}
+
+\subsection{eduportal.info.yml}
+\begin{lstlisting}
+name: EduPortal
+type: theme
+description: 'Tema EduPortal, creata de la zero.'
+core_version_requirement: ^11
+base theme: false
+libraries:
+  - eduportal/global-styling
+regions:
+  header: Header
+  primary_menu: 'Meniu principal'
+  content: Continut
+  sidebar: 'Bara laterala'
+  footer: Subsol
+\end{lstlisting}
+
+\subsection{eduportal.libraries.yml}
+\begin{lstlisting}
+global-styling:
+  version: 1.0
+  css:
+    theme:
+      css/style.css: {}
+\end{lstlisting}
+
+\subsection{templates/page.html.twig}
+Meniul și branding-ul NU sunt scrise în template. Se afișează prin regiuni
+(\texttt{page.header}, \texttt{page.primary\_menu}) în care plasezi blocuri.
+\begin{lstlisting}
+<div class="layout">
+  <header class="site-header">
+    <div class="branding">
+      {{ page.header }}
+    </div>
+    <nav class="site-nav">
+      {{ page.primary_menu }}
+    </nav>
+  </header>
+
+  <main class="site-main">
+    <div class="content">
+      {{ page.content }}
+    </div>
+    {% if page.sidebar %}
+      <aside class="sidebar">
+        {{ page.sidebar }}
+      </aside>
+    {% endif %}
+  </main>
+
+  <footer class="site-footer">
+    {{ page.footer }}
+  </footer>
+</div>
+\end{lstlisting}
+
+\subsection{css/style.css}
+\begin{lstlisting}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #ffffff;
+  color: #222;
+}
+
+.site-header {
+  background: #7a1f2b;
+  color: #ffffff;
+  padding: 20px 40px;
+  border-bottom: 5px solid #d4a017;
+}
+
+.branding a {
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.branding {
+  color: #d4a017;
+}
+
+.site-nav ul {
+  list-style: none;
+  margin: 15px 0 0 0;
+  padding: 0;
+  display: flex;
+  gap: 25px;
+}
+
+.site-nav a {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.site-nav a:hover,
+.site-nav a.is-active {
+  color: #d4a017;
+}
+
+.site-main {
+  display: flex;
+  gap: 30px;
+  padding: 30px 40px;
+}
+
+.content {
+  flex: 1;
+}
+
+.content h1,
+.content h2 {
+  color: #7a1f2b;
+}
+
+.content a {
+  color: #7a1f2b;
+}
+
+.sidebar {
+  width: 250px;
+}
+
+.site-footer {
+  background: #7a1f2b;
+  color: #ffffff;
+  padding: 20px 40px;
+  border-top: 5px solid #d4a017;
+}
+
+.site-footer a {
+  color: #ffffff;
+}
+
+.site-footer a:hover {
+  color: #d4a017;
+}
+\end{lstlisting}
+
+\begin{lstlisting}
+cd ../..
+ls -R themes/eduportal
+\end{lstlisting}
+
+\subsection{Activarea temei}
+\emph{Aspect} (\texttt{/admin/appearance}), la EduPortal: \textbf{Instalează și setează ca implicit}.
+Dacă tema nu apare, golește cache-ul (\texttt{/admin/config/development/performance}).
+\captura{24-tema-aspect.png}{Tema EduPortal detectată de Drupal.}
+
+\subsection{Block layout}
+\emph{Structură → Dispunerea blocurilor}, tab-ul \textbf{EduPortal}. Drupal mută în Header
+(„Cap”) blocurile din regiunile Olivero care nu există în temă, așa că le redistribui:
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Bloc} & \textbf{Regiune} \\
+\midrule
+Branding site (Site branding) & Cap (Header) \\
+Navigare principală (Main navigation) & Meniu principal \\
+Status mesaje & Continut \\
+Titlul paginii & Continut \\
+Filele principale, Taburi secundare & Continut \\
+Acțiuni primare administrator, Ajutor & Continut \\
+Conținutul paginii principale & Continut (ultimul) \\
+Meniu cont utilizator, Powered by Drupal & Subsol \\
+Breadcrumbs & Dezactivat sau Continut \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}[nosep]
+  \item La \emph{Branding site}, \textbf{Configurează}: debifezi \emph{Logo site} (tema nu are logo,
+        altfel apare o imagine stricată) și lași bifate numele și sloganul.
+  \item În Continut, \emph{Titlul paginii} trebuie să fie deasupra lui \emph{Conținutul paginii principale}.
+  \item \textbf{Salvare blocuri} jos de tot.
+\end{itemize}
+\captura{25-block-layout.png}{Block layout pentru EduPortal, înainte de redistribuire: toate blocurile în „Cap”.}
+\captura{26-frontend-initial.png}{Primul rezultat: logo stricat, „Construit folosind Drupal” în header, link-uri mov în footer.}
+
+\subsection{Rezultatul final}
+\captura{27-acasa.png}{Pagina Acasă.}
+\captura{28-despre.png}{Pagina Despre portal.}
+\captura{29-stiri.png}{Pagina termenului Știri, cu cele 2 articole.}
+\captura{30-contact.png}{Pagina Contact.}
+
+\begin{nota}
+În ultimele 3 capturi, „1. Acasă” din header e blocul \emph{Breadcrumbs}, rămas în regiunea Cap.
+Îl dezactivezi sau îl muți în Continut din Block layout.
+\end{nota}
+
+%=====================================================================
+\section{Livrabilele}
+
+\begin{lstlisting}
+# tema.zip
+cd themes
+zip -r ../tema.zip eduportal
+cd ..
+
+# capturi.zip (screenshot-urile puse in folderul capturi/)
+zip -r capturi.zip capturi
+ls -lh capturi.zip
+
+# shell-history.txt (in acelasi terminal in care ai lucrat)
+history > shell-history.txt
+
+# explicatii.txt
+nano explicatii.txt
+
+# verificare finala
+ls -lh docker-compose.yml shell-history.txt explicatii.txt capturi.zip tema.zip
+\end{lstlisting}
+
+\begin{atentie}
+Limita e de 5\,MB pe fișier. Dacă \texttt{capturi.zip} e prea mare, păstrează doar capturile
+esențiale sau salvează-le ca JPG. Verifică să apară \texttt{docker compose up -d} în \texttt{shell-history.txt}.
+\end{atentie}
+
+\subsection*{Model pentru explicatii.txt}
+\begin{lstlisting}
+1. Docker Compose: MariaDB (baza dedicata "eduportal", user "drupal" cu drepturi doar pe ea),
+   3 instante Drupal 11 (drupal1/2/3) si nginx ca load balancer pe portul 8080.
+2. HA: toate instantele folosesc aceeasi baza de date si acelasi folder ./sites montat
+   de pe host (inclusiv sites/default/files), deci fisierele sunt partajate si vizibile
+   pe host. Sesiunile sunt in DB, deci utilizatorul ramane logat pe orice instanta.
+3. nginx: "proxy_set_header Host $http_host" (nu $host), ca Drupal sa primeasca si
+   portul 8080; altfel redirect-urile mergeau pe portul 80.
+4. Instalarea am facut-o cu o singura instanta pornita, apoi am pornit celelalte,
+   ca pasii installer-ului sa nu fie impartiti intre instante.
+5. Profil Standard. In Drupal 11.4 tipurile de continut nu s-au creat la instalare,
+   asa ca am aplicat recipe-urile page_content_type, article_content_type si
+   article_tags cu core/scripts/drupal recipe.
+6. settings.php: datele DB si hash_salt generate de installer; am adaugat manual
+   trusted_host_patterns (localhost, 127.0.0.1) si am pus permisiuni 444.
+7. Limba: modulele Language + Interface Translation, romana setata ca implicita.
+   Am schimbat numele site-ului si sloganul din Site information.
+8. Continut: 3 Basic page (Acasa, Despre portal, Contact), termenii Stiri si Anunturi
+   in Tags, 2 articole etichetate Stiri, meniul Main navigation:
+   Acasa, Despre, Stiri, Contact.
+9. Tema EduPortal creata de la zero (base theme: false): info.yml cu regiuni si
+   biblioteca, libraries.yml, css/style.css (bordo #7a1f2b, alb, auriu #d4a017),
+   templates/page.html.twig. Meniul si branding-ul sunt blocuri plasate in regiuni
+   din Block layout, nu scrise in template.
+\end{lstlisting}
+
+%=====================================================================
+\section{Oprirea containerelor}
+
+\begin{lstlisting}
+# doar oprire (pornesti la loc cu: docker compose start)
+docker compose stop
+
+# oprire si stergere containere (pornesti la loc cu: docker compose up -d)
+docker compose down
+\end{lstlisting}
+
+\begin{atentie}
+NU folosi \texttt{docker compose down -v}: \texttt{-v} șterge și volumul \texttt{db\_data},
+adică toată baza de date. \texttt{sites/} și \texttt{themes/} rămân oricum pe host.
+\end{atentie}
+
+%=====================================================================
+\section{Probleme întâlnite și soluții}\label{sec:probleme}
+
+\subsection{ERR\_CONNECTION\_REFUSED după primul pas din installer}
+\captura{90-connection-refused.png}{Redirect pe portul 80 în loc de 8080.}
+\textbf{Cauza:} \texttt{proxy\_set\_header Host \$host} în nginx pierde portul.
+\textbf{Soluția:} \texttt{\$http\_host}, apoi \texttt{docker compose restart lb}.
+
+\subsection{„Page not found” pe \texttt{/admin/config/regional/language}}
+\captura{91-page-not-found.png}{Modulul Language nu era instalat.}
+\textbf{Cauza:} modulele au fost bifate, dar nu s-a apăsat \textbf{Install}.
+Dacă modulul e instalat și tot apare eroarea, instanța are cache vechi:
+\emph{Clear all caches} sau \texttt{docker compose restart drupal1 drupal2 drupal3}.
+
+\subsection{Nu există tipuri de conținut după instalare}
+Vezi secțiunea 5: se aplică recipe-urile \texttt{page\_content\_type},
+\texttt{article\_content\_type} și \texttt{article\_tags}. Verifică \texttt{/node/add}
+imediat după instalare.
+
+\subsection{Reinstalare curată}
+\begin{lstlisting}
+docker compose stop drupal2 drupal3
+docker compose exec db mariadb -u root -prootpass -e "DROP DATABASE eduportal; CREATE DATABASE eduportal CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci; GRANT ALL PRIVILEGES ON eduportal.* TO 'drupal'@'%';"
+chmod u+w sites/default
+chmod 666 sites/default/settings.php
+cp sites/default/default.settings.php sites/default/settings.php
+chmod 666 sites/default/settings.php
+docker compose exec drupal1 sh -c "rm -rf /opt/drupal/web/sites/default/files/*"
+docker compose restart drupal1
+# ACUM instalarea din browser, apoi:
+docker compose start drupal2 drupal3
+\end{lstlisting}
+După reinstalare, \texttt{settings.php} e nou, deci refaci \texttt{trusted\_host\_patterns} și \texttt{chmod 444}.
+
+\subsection{Alte detalii}
+\begin{itemize}[nosep]
+  \item \textbf{CSS-ul nu se schimbă:} Drupal ține CSS-ul în cache, deci golești cache-ul.
+  \item \textbf{Imagine stricată lângă numele site-ului:} debifezi \emph{Logo site} în blocul Site branding.
+  \item \textbf{„Acasă” dublat în meniu:} dezactivezi link-ul implicit spre \texttt{<front>}.
+  \item \textbf{Fișierele din \texttt{files/} sunt ale lui \texttt{www-data}:} le ștergi din container
+        (\texttt{docker compose exec drupal1 ...}), fără sudo.
+\end{itemize}
+
+\end{document}

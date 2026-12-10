@@ -1,0 +1,61 @@
+services:
+  db:
+    image: mariadb:11
+    container_name: eduportal_db
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpass
+      MARIADB_DATABASE: eduportal
+      MARIADB_USER: drupal
+      MARIADB_PASSWORD: drupalpass
+    volumes:
+      - db_data:/var/lib/mysql
+
+  drupal1:
+    image: drupal:11-apache
+    container_name: drupal1
+    restart: always
+    depends_on:
+      - db
+    volumes:
+      - ./sites:/opt/drupal/web/sites
+      - ./themes:/opt/drupal/web/themes
+      - ./modules:/opt/drupal/web/modules
+
+  drupal2:
+    image: drupal:11-apache
+    container_name: drupal2
+    restart: always
+    depends_on:
+      - db
+    volumes:
+      - ./sites:/opt/drupal/web/sites
+      - ./themes:/opt/drupal/web/themes
+      - ./modules:/opt/drupal/web/modules
+
+  drupal3:
+    image: drupal:11-apache
+    container_name: drupal3
+    restart: always
+    depends_on:
+      - db
+    volumes:
+      - ./sites:/opt/drupal/web/sites
+      - ./themes:/opt/drupal/web/themes
+      - ./modules:/opt/drupal/web/modules
+
+  lb:
+    image: nginx:alpine
+    container_name: eduportal_lb
+    restart: always
+    depends_on:
+      - drupal1
+      - drupal2
+      - drupal3
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+
+volumes:
+  db_data:
